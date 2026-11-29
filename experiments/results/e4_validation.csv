@@ -1,0 +1,26 @@
+id,description,role,expected,http,code,ok,warnings,median_ms,p95_ms,message_ru
+A1,Схема Белла на Aer CPU,student,принята,201,принята,True,,6.4,7.1,
+A2,Схема Белла на приборе SpinQ (создаётся двойник),student,принята,201,принята,True,,6.5,7.6,
+A3,Пустой провод на SpinQ отбрасывается с предупреждением,student,принята,201,принята,True,IDLE_QUBITS_TRIMMED,6.6,7.3,
+A4,GHZ на 29 кубитов на GPU (8 ГиБ из 16),admin,принята,201,принята,True,,7.5,13.1,
+R1,GHZ на 34 кубита на CPU: нужно 256 ГиБ,admin,MEMORY_LIMIT,422,MEMORY_LIMIT,True,,12.5,23.9,Схема на 34 кубита требует 256 ГБ памяти. Доступно 26 ГБ в RAM. Попробуйте метод MPS или уменьшите число кубитов.
+R2,"GHZ на 30 кубитов на GPU: нужно 16 ГиБ, доступно 14,4",admin,MEMORY_LIMIT,422,MEMORY_LIMIT,True,,10.9,13.0,Схема на 30 кубитов требует 16 ГБ памяти. Доступно 14 ГБ на GPU. Попробуйте метод MPS или уменьшите число кубитов.
+R3,Три кубита на двухкубитном SpinQ,student,QUBIT_LIMIT,422,QUBIT_LIMIT,True,,10.8,12.0,SpinQ ЯМР №1 — ЯМР-система на 2 кубита. Схема использует 3: уменьшите число кубитов или выберите симулятор.
+R4,Измерение в середине схемы на SpinQ,student,MIDCIRCUIT_UNSUPPORTED,422,MIDCIRCUIT_UNSUPPORTED,True,,7.1,12.4,ЯМР-прибор измеряет только в конце схемы — уберите reset и операции после измерения.
+R5,Измерение в середине схемы на Lightning,student,MIDCIRCUIT_UNSUPPORTED,422,MIDCIRCUIT_UNSUPPORTED,True,,9.5,10.8,PennyLane Lightning · CPU не поддерживает reset и операции после измерения — выберите Qiskit Aer.
+R6,Матрица плотности на 12 кубитов для студента,student,QUOTA_DENSITY,422,QUOTA_DENSITY,True,,7.2,9.5,Для студентов метод density_matrix ограничен 10 кубитами.
+R7,Матрица плотности на 16 кубитов (лимит метода 14),admin,DENSITY_LIMIT,422,DENSITY_LIMIT,True,,10.8,11.3,Матрица плотности на 16 кубитов требует 64 ГБ. Лимит метода density_matrix — 14 кубитов.
+R8,Метод stabilizer со схемой с гейтом T,student,NOT_CLIFFORD,422,NOT_CLIFFORD,True,,9.9,11.2,"Метод stabilizer работает только с клиффордовыми гейтами (H, S, CNOT, …). В схеме есть: t."
+R9,Метод MPS на GPU,admin,METHOD_UNSUPPORTED,422,METHOD_UNSUPPORTED,True,,9.4,13.2,Метод «matrix_product_state» недоступен на Qiskit Aer · GPU.
+R10,25 кубитов при квоте студента 24,student,QUOTA_QUBITS,422,QUOTA_QUBITS,True,,7.1,11.0,"Кубитов в схеме: 25, а ваша квота — до 24."
+R11,100 000 запусков при лимите студента 8192,student,SHOTS_LIMIT,422,SHOTS_LIMIT,True,,6.5,9.3,Число shots должно быть от 1 до 8192.
+R12,Глубина 250 при лимите гостя 200,guest,QUOTA_DEPTH,422,QUOTA_DEPTH,True,,14.3,16.4,Глубина схемы 250 больше лимита 200.
+R13,Гость запускает задачу на GPU,guest,ROLE_FORBIDDEN,422,ROLE_FORBIDDEN,True,,8.7,10.5,Qiskit Aer · GPU недоступен для вашей роли.
+R14,Несуществующий вычислитель,student,BACKEND_UNKNOWN,422,BACKEND_UNKNOWN,True,,3.7,4.0,Бэкенд «ibm_kyiv» не найден.
+R15,"Quantum Inspire, ещё не подключён",admin,BACKEND_DISABLED,422,BACKEND_DISABLED,True,,7.2,9.5,Quantum Inspire (Tuna) сейчас недоступен.
+R16,Неизвестный гейт,student,IR_INVALID,422,IR_INVALID,True,,3.2,3.8,Ошибка в схеме: неизвестный гейт «foo»
+R17,Кубит вне регистра,student,IR_INVALID,422,IR_INVALID,True,,3.1,3.4,Ошибка в схеме: h: кубит q[5] вне регистра из 2 кубитов
+R18,Две операции на одном кубите в одной колонке,student,IR_INVALID,422,IR_INVALID,True,,3.0,3.4,Ошибка в схеме: колонка 0: операции пересекаются по кубитам
+R19,Попытка выполнить код в выражении параметра,student,IR_INVALID,422,IR_INVALID,True,,3.3,3.7,Ошибка в схеме: rx: неизвестный параметр «__import__»
+R20,Необъявленный параметр в выражении,student,IR_INVALID,422,IR_INVALID,True,,3.0,3.4,Ошибка в схеме: rx: неизвестный параметр «theta»
+R21,Деление на ноль в выражении параметра,student,IR_INVALID,422,IR_INVALID,True,,3.5,4.0,Ошибка в схеме: деление на ноль

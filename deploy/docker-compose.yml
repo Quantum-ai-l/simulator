@@ -1,0 +1,73 @@
+# Продакшен на одной машине (ТЗ §1.2 п.3, §4.1). Запуск из папки deploy/:
+#   cp .env.example .env   # заполнить секреты
+#   docker compose up -d --build
+#   docker compose run --rm --build migrate  # миграции — отдельным шагом (ТЗ §4.7 п.5); --build обязателен:
+#                                            # migrate в профиле tools, up --build его не пересобирает
+#   docker compose run --rm api python -m app.cli create-user --email ... --role admin
+#
+# GPU-воркер (RTX 4060 Ti, очередь gpu, concurrency=1) — см. deploy/GPU.md.
+#
+# Проверено 23.10.2026 в Ubuntu 24.04 (WSL2): с нуля до входа ≈ 20 мин — experiments/results/deploy_check.md.
+# Установка Docker — deploy/GPU.md.
+
+x-backend: &backend
+  build:
+    context: ../backend
+    dockerfile: ../deploy/Dockerfile.api
+  env_file: .env
+  environment:
+    QP_ENV: prod
+    QP_QUEUE_MODE: celery
+    QP_DATABASE_URL: postgresql+psycopg://qplatform:${POSTGRES_PASSWORD}@db:5432/qplatform
+    QP_REDIS_URL: redis://redis:6379/0
+    QP_COOKIE_SECURE: "true"
+  depends_on:
+    db: { condition: service_healthy }
+    redis: { condition: service_started }
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: qplatform
+      POSTGRES_USER: qplatform
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qplatform"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    restart: unless-stopped
+
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    profiles: ["tools"]
+
+  api:
+    <<: *backend
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
+
+  worker-cpu:
+    <<: *backend
+    command: ["celery", "-A", "app.worker.celery_app", "worker", "-Q", "cpu,system", "-c", "8", "-n", "cpu@%h"]
+
+  web:
+    build:
+      context: ../frontend
+      dockerfile: ../deploy/Dockerfile.web
+    ports: ["80:80"]
+    depends_on: [api]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:

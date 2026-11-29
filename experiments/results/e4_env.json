@@ -1,0 +1,14 @@
+{
+  "date_utc": "2026-10-15T12:51:57+00:00",
+  "python": "3.12.3",
+  "os": "Windows 11",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13400F",
+  "cpu_threads": 16,
+  "ram_gb": 31.8,
+  "qiskit": "2.5.2",
+  "repeats": 20,
+  "cpu_memory_gb": 32,
+  "gpu_memory_gb": 16,
+  "spinq_qubits": 2,
+  "queue": "disabled (validation only)"
+}

@@ -1,0 +1,363 @@
+provider,qid,lang,question,answer,auto_score,expert1,expert2
+offline,q01,ru,Что такое кубит и чем он отличается от обычного бита?,"Кубит — квантовый аналог бита. До измерения он описывается двумя амплитудами — «весами» состояний |0⟩ и |1⟩. При измерении кубит случайно выдаёт 0 или 1, а вероятности равны квадратам модулей амплитуд. В редакторе каждый кубит — горизонтальный провод q[0], q[1], …; число проводов меняется кнопками «−» и «+» рядом с надписью «Кубиты».",2,,
+offline,q01,en,What is a qubit and how is it different from a normal bit?,"A qubit is the quantum counterpart of a bit. Before measurement it is described by two amplitudes, the “weights” of |0⟩ and |1⟩. When measured it randomly gives 0 or 1, with probabilities equal to the squared magnitudes of the amplitudes. In the composer each qubit is a horizontal wire q[0], q[1], …; change the number of wires with the “−” and “+” buttons next to “Qubits”.",2,,
+offline,q01,kk,Кубит деген не және ол кәдімгі биттен немен ерекшеленеді?,"Кубит — биттің кванттық баламасы. Өлшенгенге дейін ол екі амплитудамен — |0⟩ және |1⟩ күйлерінің «салмақтарымен» сипатталады. Өлшегенде кубит кездейсоқ 0 немесе 1 береді, ал ықтималдықтар амплитудалар модульдерінің квадраттарына тең. Редакторда әр кубит — көлденең сым q[0], q[1], …; сым санын «Кубиттер» жазуының жанындағы «−» және «+» батырмалары өзгертеді.",2,,
+offline,q02,ru,"Объясни простыми словами, что такое суперпозиция.","Суперпозиция — состояние, в котором у кубита ненулевые амплитуды и у |0⟩, и у |1⟩. Это не «и 0, и 1 одновременно» в бытовом смысле: при измерении всегда получается одно значение, но какое — случайно. Главное — амплитуды могут складываться и гасить друг друга (интерференция), на этом работают квантовые алгоритмы. Гейт H превращает |0⟩ в суперпозицию 50/50.",2,,
+offline,q02,en,Explain in simple words what superposition is.,"Superposition is a state in which a qubit has non-zero amplitudes for both |0⟩ and |1⟩. It is not “0 and 1 at the same time” in the everyday sense: a measurement always gives one value, but which one is random. The key point is that amplitudes can add up or cancel each other (interference), and quantum algorithms rely on that. The H gate turns |0⟩ into a 50/50 superposition.",2,,
+offline,q02,kk,"Суперпозиция деген не, қарапайым тілмен түсіндірші.","Суперпозиция — кубиттің |0⟩ үшін де, |1⟩ үшін де нөлдік емес амплитудалары болатын күйі. Бұл тұрмыстық мағынадағы «бір мезгілде әрі 0, әрі 1» емес: өлшеу әрқашан бір мән береді, бірақ қайсысы — кездейсоқ. Ең маңыздысы — амплитудалар қосылып немесе бірін-бірі жоя алады (интерференция), кванттық алгоритмдер осыған сүйенеді. H гейті |0⟩ күйін 50/50 суперпозицияға айналдырады.",2,,
+offline,q03,ru,Что происходит с кубитом при измерении?,"Измерение (гейт M) превращает кубит в обычный бит. Результат случаен, поэтому схему запускают много раз — это параметр shots, например 1024, — и считают, сколько раз выпал каждый вариант (counts). Гистограмма на вкладке «Результат» показывает долю каждого варианта. Если в схеме нет измерений, платформа сама измеряет все кубиты в конце.
+
+Ещё по теме: Кубит.",1,,
+offline,q03,en,What happens to a qubit when it is measured?,"A measurement (the M gate) turns a qubit into an ordinary bit. The result is random, so the circuit is run many times — that's the shots setting, for example 1024 — and each outcome is counted (counts). The histogram on the Result tab shows the share of each outcome. If the circuit has no measurements, the platform measures all qubits at the end.
+
+Related: Qubit.",2,,
+offline,q03,kk,Кубитті өлшегенде онымен не болады?,"Өлшеу (M гейті) кубитті кәдімгі битке айналдырады. Нәтиже кездейсоқ, сондықтан схема көп рет іске қосылады — бұл shots параметрі, мысалы 1024 — және әр нұсқаның неше рет түскені саналады (counts). «Нәтиже» қойындысындағы гистограмма әр нұсқаның үлесін көрсетеді. Схемада өлшеу болмаса, платформа соңында барлық кубиттерді өзі өлшейді.
+
+Тақырып бойынша тағы: Кубит.",2,,
+offline,q04,ru,Что делает гейт H (Адамар)?,"H (Адамар) переводит |0⟩ в равную суперпозицию (|0⟩+|1⟩)/√2, а |1⟩ — в (|0⟩−|1⟩)/√2. Если измерить кубит сразу после H, выпадет 0 или 1 примерно поровну. Два H подряд возвращают исходное состояние — это пример интерференции.
+
+Ещё по теме: Гейт.",2,,
+offline,q04,en,What does the H (Hadamard) gate do?,"H (Hadamard) turns |0⟩ into the equal superposition (|0⟩+|1⟩)/√2 and |1⟩ into (|0⟩−|1⟩)/√2. If you measure right after H, you get 0 or 1 about half the time each. Two H gates in a row restore the original state, which is an example of interference.
+
+Related: Gate.",2,,
+offline,q04,kk,H (Адамар) гейті не істейді?,"H (Адамар) |0⟩ күйін (|0⟩+|1⟩)/√2 тең суперпозициясына, ал |1⟩ күйін (|0⟩−|1⟩)/√2 күйіне айналдырады. H-тан кейін бірден өлшесеңіз, 0 немесе 1 шамамен тең жиілікпен түседі. Қатарынан екі H бастапқы күйді қайтарады — бұл интерференцияның мысалы.
+
+Тақырып бойынша тағы: Гейт.",2,,
+offline,q05,ru,Как работает гейт CNOT?,"CX (CNOT) — двухкубитный гейт: «если управляющий кубит равен 1, переверни целевой». На схеме управляющий кубит — чёрная точка, целевой — ⊕. Точку управления можно перетащить мышью на другой провод или выбрать провода в панели «Свойства гейта». Вместе с H гейт CX создаёт запутанность (состояние Белла).
+
+Ещё по теме: Гейт.",2,,
+offline,q05,en,How does the CNOT gate work?,"CX (CNOT) is a two-qubit gate: “if the control qubit is 1, flip the target”. In the circuit the control is a black dot and the target is ⊕. You can drag the control dot to another wire or pick the wires in the Gate properties panel. Together with H, CX creates entanglement (a Bell state).
+
+Related: Gate.",2,,
+offline,q05,kk,CNOT гейті қалай жұмыс істейді?,"CX (CNOT) — екі кубиттік гейт: «басқарушы кубит 1-ге тең болса, нысананы аудар». Схемада басқарушы кубит — қара нүкте, нысана — ⊕. Басқару нүктесін тінтуірмен басқа сымға сүйреуге немесе сымдарды «Гейт қасиеттері» панелінде таңдауға болады. H-пен бірге CX шатасуды (Белл күйін) жасайды.
+
+Тақырып бойынша тағы: Гейт.",2,,
+offline,q06,ru,Что такое запутанность и как её получить в редакторе?,"Запутанность — связь кубитов, при которой их результаты зависят друг от друга. Пример — состояние Белла: H на q[0], затем CX от q[0] к q[1]. Выпадает только 00 или 11, примерно поровну, и никогда 01 или 10. У запутанного кубита нет собственного «чистого» состояния — на сфере Блоха его стрелка короче радиуса. Готовая схема есть в «Примерах».",2,,
+offline,q06,en,What is entanglement and how do I create it in the composer?,"Entanglement links qubits so that their results depend on each other. Example — the Bell state: H on q[0], then CX from q[0] to q[1]. You only get 00 or 11, about half the time each, and never 01 or 10. An entangled qubit has no pure state of its own, so its Bloch-sphere arrow is shorter than the radius. A ready-made circuit is under Examples.",2,,
+offline,q06,kk,Шатасу деген не және оны редакторда қалай алуға болады?,"Шатасу — кубиттердің нәтижелері бір-біріне тәуелді болатын байланысы. Мысал — Белл күйі: q[0]-ге H, содан кейін q[0]-ден q[1]-ге CX. Тек 00 немесе 11 түседі, шамамен тең, ал 01 мен 10 ешқашан түспейді. Шатасқан кубиттің өз «таза» күйі жоқ — Блох сферасында оның көрсеткісі радиустан қысқа. Дайын схема «Мысалдарда» бар.",2,,
+offline,q07,ru,Что показывает сфера Блоха?,"Сфера Блоха — наглядная картинка состояния одного кубита. Северный полюс — |0⟩, южный — |1⟩, экватор — равные суперпозиции с разной фазой. Стрелка длины 1 означает чистое состояние; если стрелка короче, кубит запутан с другими. Сферы показываются на вкладке «Результат» для схем до 6 кубитов.",2,,
+offline,q07,en,What does the Bloch sphere show?,"The Bloch sphere is a picture of a single qubit's state. The north pole is |0⟩, the south pole is |1⟩, and the equator holds equal superpositions with different phases. An arrow of length 1 means a pure state; a shorter arrow means the qubit is entangled with others. Spheres appear on the Result tab for circuits of up to 6 qubits.",2,,
+offline,q07,kk,Блох сферасы нені көрсетеді?,"Блох сферасы — бір кубит күйінің көрнекі суреті. Солтүстік полюс — |0⟩, оңтүстік — |1⟩, экватор — фазалары әртүрлі тең суперпозициялар. Ұзындығы 1 көрсеткі таза күйді білдіреді; көрсеткі қысқа болса, кубит басқалармен шатасқан. Сфералар «Нәтиже» қойындысында 6 кубитке дейінгі схемалар үшін көрсетіледі.",1,,
+offline,q08,ru,Почему в результате биты записаны справа налево?,"Строки результата читаются как в Qiskit: самый правый символ — бит c[0], левее — c[1] и так далее. Поэтому «01» означает c[0] = 1, c[1] = 0. По умолчанию гейт M на проводе q[k] пишет результат в бит c[k].
+
+Ещё по теме: Как читать вкладку «Результат».",1,,
+offline,q08,en,Why are the bits in the result written from right to left?,"Result strings are read as in Qiskit: the rightmost character is bit c[0], the next one to the left is c[1], and so on. So “01” means c[0] = 1 and c[1] = 0. By default the M gate on wire q[k] writes to bit c[k].
+
+Related: How to read the Result tab.",1,,
+offline,q08,kk,Неге нәтижеде биттер оңнан солға қарай жазылған?,"Нәтиже жолдары Qiskit-тегідей оқылады: ең оң жақтағы таңба — c[0] биті, оның солындағысы — c[1] және т.с.с. Сондықтан «01» c[0] = 1, c[1] = 0 дегенді білдіреді. Әдепкі бойынша q[k] сымындағы M гейті нәтижені c[k] битіне жазады.
+
+Тақырып бойынша тағы: «Нәтиже» қойындысын қалай оқу.",1,,
+offline,q09,ru,Зачем нужна модель шума при запуске?,"Шум — это ошибки реального прибора: гейты выполняются неточно, а при считывании 0 иногда читается как 1. Поэтому у схемы Белла на приборе появляются «невозможные» 01 и 10. В панели «Запуск» для симуляторов Qiskit Aer можно включить шум: «Типичный NISQ-прибор» или свои значения — ошибку однокубитных гейтов, CX и считывания в процентах. Шум меняет только гистограмму; сферы Блоха и вектор состояния по-прежнему показывают идеальное состояние. Сравните запуск с шумом и без — так видно, сколько точности теряет схема на настоящем приборе.
+
+Ещё по теме: Панель «Запуск».",2,,
+offline,q09,en,Why would I use a noise model when running a circuit?,"Noise is the errors of a real device: gates are applied imprecisely, and a 0 is sometimes read out as a 1. That is why a Bell circuit on a device also shows the “impossible” 01 and 10. In the Run panel you can turn on noise for Qiskit Aer simulators: “Typical NISQ device” or your own values — the error of single-qubit gates, CX and readout in percent. Noise only changes the histogram; the Bloch spheres and the statevector still show the ideal state. Compare runs with and without noise to see how much accuracy the circuit loses on real hardware.
+
+Related: The Run panel.",2,,
+offline,q09,kk,Іске қосқанда шу моделі не үшін керек?,"Шу — нақты құрылғының қателері: гейттер дәл орындалмайды, ал оқу кезінде 0 кейде 1 болып оқылады. Сондықтан құрылғыдағы Белл схемасында «мүмкін емес» 01 мен 10 пайда болады. «Іске қосу» панелінде Qiskit Aer симуляторлары үшін шуды қосуға болады: «Әдеттегі NISQ-құрылғы» немесе өз мәндеріңіз — бір кубиттік гейттердің, CX-тің және оқудың қатесі пайызбен. Шу тек гистограмманы өзгертеді; Блох сфералары мен күй векторы бұрынғыдай идеал күйді көрсетеді. Шумен және шусыз іске қосуды салыстырыңыз — схема нақты құрылғыда қаншалық дәлдігін жоғалтатыны көрінеді.",2,,
+offline,q10,ru,Что такое транспиляция?,"Транспиляция — переписывание схемы под конкретное устройство, как Babel переписывает современный JavaScript под старый браузер. Реальный прибор знает не все гейты и не любые пары кубитов, поэтому схема обычно удлиняется. «Оптимизация» 0–3 в панели «Запуск» задаёт, насколько сильно транспилятор упрощает схему. Отчёт «до/после» — на вкладке «Результат».",2,,
+offline,q10,en,What is transpilation?,"Transpilation rewrites a circuit for a specific device, much like Babel rewrites modern JavaScript for an old browser. A real device supports only some gates and some qubit pairs, so the circuit usually gets longer. The Optimization level 0–3 in the Run panel sets how hard the transpiler simplifies it. The before/after report is on the Result tab.",2,,
+offline,q10,kk,Транспиляция деген не?,"Транспиляция — схеманы нақты құрылғыға лайықтап қайта жазу, Babel заманауи JavaScript-ті ескі браузерге қайта жазатыны сияқты. Нақты құрылғы барлық гейтті және кез келген кубит жұбын білмейді, сондықтан схема әдетте ұзарады. «Іске қосу» панеліндегі 0–3 «Оңтайландыру» транспилятордың схеманы қаншалықты жеңілдететінін анықтайды. «Дейін/кейін» есебі — «Нәтиже» қойындысында.",1,,
+offline,q11,ru,Как добавить гейт на схему?,"Чтобы поставить гейт, перетащите его из «Палитры» на провод или кликните по гейту в палитре, а затем по клетке сетки. Если клетка занята, редактор сам вставит новую колонку. Чтобы удалить гейт, вынесите его за пределы сетки или выделите и нажмите Delete. Ctrl+Z — отменить, Ctrl+Shift+Z — повторить, «Сжать» убирает пустые колонки и сдвигает гейты влево.
+
+Ещё по теме: Гейт.",2,,
+offline,q11,en,How do I add a gate to the circuit?,"To place a gate, drag it from the Palette onto a wire, or click the gate in the palette and then a grid cell. If the cell is taken, the composer inserts a new column for you. To delete a gate, drag it off the grid or select it and press Delete. Ctrl+Z undoes, Ctrl+Shift+Z redoes, and Compact removes empty columns and shifts gates left.
+
+Related: Gate.",2,,
+offline,q11,kk,Схемаға гейтті қалай қосамын?,"Гейт — бір немесе бірнеше кубитке қолданылатын операция, бағдарламадағы функция сияқты. Бір кубиттік гейттер (X, H, S, T…) бір кубиттің күйін өзгертеді, екі кубиттіктер (CX, CZ, SWAP…) екі кубитті байланыстырады, ал бұрулардың (RX, RY, RZ) бұрыш параметрі бар. Гейттер сол жақтағы «Палитрадан» сымдарға сүйреледі; солдан оңға қарай реті — орындалу реті.",2,,
+offline,q12,ru,Как запустить схему и посмотреть результат?,"Вкладка «Результат» внизу редактора открывается после запуска. Сверху — статус задачи и бэкенд. Дальше: гистограмма — доля каждого исхода измерений (строки читаются справа налево, правый символ — c[0]); сферы Блоха — состояние каждого кубита; «Вектор состояния» — амплитуды и фазы (только на симуляторе); «Отчёт о транспиляции» — как изменилась схема перед запуском. Внизу указан seed — с ним запуск можно повторить точь-в-точь.
+
+Ещё по теме: Панель «Запуск».",1,,
+offline,q12,en,How do I run the circuit and see the result?,"The Result tab at the bottom of the composer opens after a run. At the top are the job status and the backend. Then come the histogram (the share of each measurement outcome; strings are read right to left, the rightmost character is c[0]), the Bloch spheres (each qubit's state), the Statevector (amplitudes and phases, simulator only) and the Transpilation report (how the circuit changed before running). The seed at the bottom lets you repeat the run exactly.
+
+Related: The Run panel.",2,,
+offline,q12,kk,"Схеманы қалай іске қосып, нәтижені көремін?","Редактордың төменгі жағындағы «Нәтиже» қойындысы іске қосқаннан кейін ашылады. Жоғарыда — тапсырма күйі мен бэкенд. Одан әрі: гистограмма — әр өлшеу нәтижесінің үлесі (жолдар оңнан солға оқылады, ең оң таңба — c[0]); Блох сфералары — әр кубиттің күйі; «Күй векторы» — амплитудалар мен фазалар (тек симуляторда); «Транспиляция есебі» — іске қосар алдында схеманың қалай өзгергені. Төменде seed көрсетілген — онымен іске қосуды дәл қайталауға болады.",2,,
+offline,q13,ru,Какая завтра будет погода в Алматы?,"Я отвечаю по встроенному справочнику и не нашёл ответа на этот вопрос. Спросите, например, про: Кубит, Гейт, Запутанность и состояние Белла, Панель «Запуск», Сфера Блоха.",2,,
+offline,q13,en,What will the weather be like in Almaty tomorrow?,"I answer from the built-in reference and didn't find this. Try asking about: Qubit, Gate, Entanglement and the Bell state, The Run panel, Bloch sphere.",2,,
+offline,q13,kk,Ертең Алматыда ауа райы қандай болады?,"Мен кірістірілген анықтамалық бойынша жауап беремін және бұл сұраққа жауап таппадым. Мысалы, мыналар туралы сұраңыз: Кубит, Гейт, Шатасу және Белл күйі, «Іске қосу» панелі, Блох сферасы.",2,,
+gemma4:latest,q01,ru,Что такое кубит и чем он отличается от обычного бита?,"Кубит — это квантовый аналог классического бита. Главное отличие в том, что кубит может находиться в **суперпозиции** состояний $|0\rangle$ и $|1\rangle$.
+
+Вместо того чтобы быть строго либо 0, либо 1, кубит описывается двумя амплитудами — ""весами"" для $|0\rangle$ и $|1\rangle$.
+
+При измерении кубит всегда выдаст только одно значение (0 или 1), но вероятность этого исхода определяется квадратами модулей этих амплитуд.",2,,
+gemma4:latest,q01,en,What is a qubit and how is it different from a normal bit?,"A qubit is the quantum equivalent of a classical bit. The main difference is that a qubit, before measurement, can be described by two amplitudes—the ""weights"" for the $|0\rangle$ and $|1\rangle$ states.
+
+When you measure a qubit, it randomly collapses to either 0 or 1, but the probabilities are determined by the square of the magnitudes of these amplitudes. Unlike a classical bit which must be definitively 0 or 1, a qubit can exist in a superposition of both states simultaneously (in terms of its potential).",2,,
+gemma4:latest,q01,kk,Кубит деген не және ол кәдімгі биттен немен ерекшеленеді?,"Кьюбит — бұл кванттық аналогтік бит. Ол екі амплитудамен, яғни |0⟩ және |1⟩ күйлерінің «салмағы»мен сипатталады.
+
+Негізгі айырмашылығы:
+*   **Суперпозиция:** Кьюбит бір уақытта тек 0 немесе тек 1 емес, екі күйдің суперпозициясында болуы мүмкін (егер оны өлшемесе).
+*   **Өлшеу:** Оны өлшегенде ғана ол кәдімгі битке айналады және нәтижесі 0 немесе 1 болып шығады. Бұл нәтижелердің ықтималдығы амплитудалардың квадрат модуліне байланысты.",2,,
+gemma4:latest,q02,ru,"Объясни простыми словами, что такое суперпозиция.","Суперпозиция — это состояние кубита, когда он не находится строго в состоянии |0⟩ или |1⟩, а одновременно содержит потенциал обоих состояний. Представьте себе монетку, которая вращается в воздухе: пока она крутится, она не определенно орёл и не определенно решка.
+
+В квантовом мире это значит, что кубит описывается двумя ""весами"" — амплитудами для |0⟩ и |1⟩. Эти веса могут быть разными, и они влияют друг на друга (это называется интерференцией). При измерении кубит ""выбирает"" одно значение случайно, но вероятность этого выбора зависит от этих начальных амплитуд.
+
+Гейт H (Адамар) — самый простой пример: он превращает |0⟩ в суперпозицию с равными весами для 0 и 1.",2,,
+gemma4:latest,q02,en,Explain in simple words what superposition is.,"Superposition means a qubit can exist in a combination of states, like both $|0\rangle$ and $|1\rangle$, simultaneously in terms of their *amplitudes*. Think of it like a dimmer switch instead of just an on/off light: the state isn't purely one or the other until you measure it. When you measure, the qubit randomly collapses to either $|0\rangle$ or $|1\rangle$.",2,,
+gemma4:latest,q02,kk,"Суперпозиция деген не, қарапайым тілмен түсіндірші.","Суперпозиция — бұл кубиттің бір уақытта екі күйде (мысалы, |0⟩ және |1⟩) болуы мүмкін күйі. Оны қарапайым аналогиямен айтқанда, бұл сызықтан тұратын кескінге ұқсайды: кубит тек бір нүктеде емес, бүкіл сызықта ""болуға"" дайын болады.
+
+Негізгі маңыздысы:
+*   Бұл «бір уақытта 0 және 1» дегенді біреудің күнделікті түсінігімен салыстыруға болмайды.
+*   Кубит тек бір мәнді береді, бірақ ол қандай мән болатыны — **кеңістік** (вероятность) бойынша анықталған.
+*   Суперпозицияның күші — бұл амплитудалардың қосылып немесе бір-бірінен жойылуы (интерференция).
+
+Қазіргі интерфейсте, **H гейті** (Адамар) кубиттің |0⟩ күйінен 50/50 суперпозицияға келтіреді.",1,,
+gemma4:latest,q03,ru,Что происходит с кубитом при измерении?,"При измерении (гейт **MEASURE**) кубит превращается из квантового состояния в обычный классический бит.
+
+1.  **Случайность:** Результат измерения всегда случаен, поэтому для получения статистики схему нужно запускать много раз (это задается параметром **shots**).
+2.  **Результат:** Измерение выдает либо 0, либо 1. Вероятности выпадения этих значений определяются амплитудами состояния кубита до измерения.
+3.  **Фиксация:** После измерения кубит теряет свою квантовую природу и фиксируется в одном из базисных состояний (|0⟩ или |1⟩).",2,,
+gemma4:latest,q03,en,What happens to a qubit when it is measured?,"When you apply the **MEASURE** gate (M) on a qubit, it collapses from its superposition state into a definite classical bit value. This result is random; therefore, you must run the circuit many times by setting the `shots` parameter. The probability of measuring $|0\rangle$ or $|1\rangle$ is determined by the square of the amplitudes associated with those states before measurement.",2,,
+gemma4:latest,q03,kk,Кубитті өлшегенде онымен не болады?,"Қубитті өлшеу (MEASURE гейті) дегеніміз — кванттық күйді қарапайым классикалық битке айналдыру. Бұл процесс керісінше қайтадан қалпына келмейді.
+
+Осыған байланысты:
+*   **Кеңістіктегі өзгеріс:** Кубит өлшенгеннен кейін, оның күйі анық болады (немесе $|0\rangle$, немесе $|1\rangle$). Егер ол суперпозицияда болса, өлшеу нәтижесінде тек бір мән шығады.
+*   **Нәтижені алу:** Нәтиже әрқашан **кеңес** болады (мысалы, 0 немесе 1). Сондықтан, біз схеманы көп рет қайтадан іске қосып, қандай мәндердің қанша жиі шыққанын есептейміз.
+*   **Интерференцияның жоғалуы:** Өлшеу кезінде кубиттің барлық кванттық ақпараты (фазалар мен амплитудалар) жұмсалады, сондықтан бұл күйді пайдаланып одан әрі есептеу жүргізу мүмкін болмайды.",1,,
+gemma4:latest,q04,ru,Что делает гейт H (Адамар)?,"Гейт H (Адамар) — это операция, которая переводит кубит из базового состояния в равную суперпозицию.
+
+*   Он преобразует состояние $|0\rangle$ в $\frac{|0\rangle+|1\rangle}{\sqrt{2}}$.
+*   Преобразует состояние $|1\rangle$ в $\frac{|0\rangle-|1\rangle}{\sqrt{2}}$.
+
+Если измерить кубит сразу после применения H, результат выпадет 0 или 1 примерно с одинаковой вероятностью (50/50).",2,,
+gemma4:latest,q04,en,What does the H (Hadamard) gate do?,"The H (Hadamard) gate creates an equal superposition for a qubit. Specifically, it transforms $|0\rangle$ into $\frac{|0\rangle+|1\rangle}{\sqrt{2}}$, and $|1\rangle$ into $\frac{|0\rangle-|1\rangle}{\sqrt{2}}$. If you measure the qubit immediately after applying H, you will get 0 or 1 with approximately equal probability.",2,,
+gemma4:latest,q04,kk,H (Адамар) гейті не істейді?,"H (Адамар) гейті — бұл кубиттің $|0\rangle$ күйінен тең суперпозицияға ($|0\rangle+|1\rangle/\sqrt{2}$) келтіретін операция.
+
+Оның негізгі мақсаты:
+*   Егер кубит бастапқыда тек $|0\rangle$ күйінде болса, H гейті оны 50/50 ықтималдықпен 0 немесе 1 күйіне келтіреді.
+*   Бұл суперпозиция келесі квантты алгоритмдердің жұмыс істеуі үшін маңызды, өйткені ол амплитудаларды қосуға мүмкіндік береді (интерференция).
+
+Қарапайым тілмен айтқанда, H гейті бір ""беделді"" күйден екеуіне тең бөлінуге ауыстырады.",2,,
+gemma4:latest,q05,ru,Как работает гейт CNOT?,"Гейт CX (CNOT) — это двухкубитный гейт, который действует по правилу: «если управляющий кубит равен 1, переверни целевой».
+
+На схеме вы увидите:
+*   **Управляющий кубит**: отмечен чёрной точкой.
+*   **Целевой кубит**: отмечен символом $\oplus$.
+
+Если на управляющем кубите измеряется $|1\rangle$, гейт инвертирует состояние целевого кубита (то есть, если он был $|0\rangle$, станет $|1\rangle$, и наоборот). Если же управляющий кубит в состоянии $|0\rangle$, ничего не происходит ни с одним из кубитов.
+
+Вместе с гейтом H, CX часто используется для создания запутанного состояния Белла.",2,,
+gemma4:latest,q05,en,How does the CNOT gate work?,"The CX (CNOT) gate is a two-qubit operation, acting like an ""if"" statement for qubits. It performs a NOT operation on the target qubit *only if* the control qubit is in the state $|1\rangle$.
+
+On the platform:
+*   The **control qubit** is marked by a black dot.
+*   The **target qubit** is marked with $\oplus$.
+
+For example, if the control is $|1\rangle$ and the target is $|0\rangle$, the result will be $|1\rangle$ on both qubits (since $X|0\rangle = |1\rangle$). If the control is $|0\rangle$, nothing happens to the target.",2,,
+gemma4:latest,q05,kk,CNOT гейті қалай жұмыс істейді?,"CX (CNOT) гейті — екі кубиттен тұратын операция. Ол келесідей жұмыс істейді: «егер басқарушы кубит 1 болса, мақсатты кубитті ауыстыр».
+
+Схемада:
+*   **Басқарушы кубит (управляющий)** — қара нүктемен белгіленген.
+*   **Мақсатты кубит (целевой)** — ⊕ символымен белгіленген.
+
+Егер басқарушы кубит $|1\rangle$ күйінде болса, мақсатты кубиттің күйі X гейті арқылы ауыстырылады ($|0\rangle \leftrightarrow |1\rangle$). Басқарушы кубит $|0\rangle$ болса, ештеңе өзгермейді.
+
+Бұл гейт H гейтімен бірге жұмыс істегенде (мысалы, Белла күйін құруда) **қорқыту** (запутанность) пайда болады.",2,,
+gemma4:latest,q06,ru,Что такое запутанность и как её получить в редакторе?,"Запутанность — это связь между кубитами, из-за которой их состояния зависят друг от друга. Например, если два кубита запутаны, то при измерении одного вы сразу знаете состояние другого.
+
+Получить запутанность можно с помощью гейтов:
+
+*   Сначала нужно создать суперпозицию на одном кубите, используя **Гейт H (Адамар)**.
+*   Затем применить двухкубитный гейт, например, **CX (CNOT)**, где этот кубит будет управляющим.
+
+Такая комбинация создаст состояние Белла — это самый простой пример запутанности.",2,,
+gemma4:latest,q06,en,What is entanglement and how do I create it in the composer?,"Entanglement is a connection between qubits where their fates are linked, meaning measuring one instantly tells you something about the other. A classic example is the Bell state, where if you measure both qubits, they will always be found as 00 or 11, never 01 or 10.
+
+To create entanglement in the **Composer**:
+*   Apply an **H** (Hadamard) gate to one qubit (e.g., $q[0]$). This puts it into superposition.
+*   Follow this with a **CX** (Controlled-X, or CNOT) gate, using the first qubit as the control and the second as the target.
+
+This sequence ($H$ on $q[0]$, then $CX$ from $q[0]$ to $q[1]$) creates the entangled Bell state.",2,,
+gemma4:latest,q06,kk,Шатасу деген не және оны редакторда қалай алуға болады?,"""Шатасу"" (Superposition) — бұл кубиттің күйі, ол $|0\rangle$ пен $|1\rangle$ екі күйінде бір уақытта болу мүмкіндігі. Бұл физикалық әлемдегі ""бірге және екеуі"" дегенді білмейтіндей көрінеді, бірақ нақты мағынасы — амплитудалардың қосындысымен сипатталады.
+
+Редакторда шатасу күйін алу үшін **H** (Адамар) гейтін қолдану керек.
+*   Егер сіз $|0\rangle$ күйінен бастасаңыз, $\text{H}$ гейтін қосыңыз. Бұл кубитті 50/50 шатасу күйіне әкеледі.
+
+Бұл күйдің ерекшелігі — оны өлшегенде (MEASURE), нәтиже әрқашан $|0\rangle$ немесе $|1\rangle$ болады, бірақ қайсысы шығатыны ықтималдыққа байланысты.",1,,
+gemma4:latest,q07,ru,Что показывает сфера Блоха?,"Сфера Блоха — это наглядная картинка, которая показывает состояние **одного** кубита.
+
+*   Северный полюс соответствует состоянию $|0\rangle$.
+*   Южный полюс соответствует состоянию $|1\rangle$.
+*   Экватор показывает суперпозиции с разной фазой.
+
+Если стрелка имеет длину 1, это чистое состояние. Если стрелка короче радиуса, значит, кубит **запутан** с другими кубитами.",1,,
+gemma4:latest,q07,en,What does the Bloch sphere show?,"The Bloch sphere is a visual representation of a single qubit's state. The North Pole represents $|0\rangle$, and the South Pole represents $|1\rangle$. Points on the equator show superpositions with different phases. A vector pointing from the center to a point shows the state; if the arrow length is 1, it's a pure state. If the arrow is shorter than the radius, the qubit is entangled with other qubits.",2,,
+gemma4:latest,q07,kk,Блох сферасы нені көрсетеді?,"Сфера Блоха — бұл бір кубит күйін көрнекі түрде көрсетуге арналған диаграмма. Оның ортасындағы нүкте (стрелка) кубиттің кванттық күйін бейнелейді.
+
+*   **Северлік полюс** — $|0\rangle$ күйі.
+*   **Оң жақ/сол жақ** — $|1\rangle$ күйі.
+*   **Экватор** — екі күйдің суперпозициясын көрсетеді (мысалы, $50/50$).
+
+Егер стрелка радиустан қысқа болса, бұл кубит басқа кубиттермен **құтылуға** (запутанность) байланысты екенін білдіреді.",2,,
+gemma4:latest,q08,ru,Почему в результате биты записаны справа налево?,"Биты результата записываются справа налево, потому что это стандартное соглашение в квантовых вычислениях (по аналогии с Qiskit).
+
+*   Самый правый символ — это результат измерения кубита $c[0]$.
+*   Слева от него находится результат для $c[1]$, и так далее.
+
+Таким образом, если вы видите строку ""01"", это означает, что кубит $c[0]$ измерился как 1, а кубит $c[1]$ — как 0.",1,,
+gemma4:latest,q08,en,Why are the bits in the result written from right to left?,"The bits in the ""Result"" tab are read like standard quantum computing notation, which is **right-to-left** when reading the string representation.
+
+Specifically, the rightmost symbol corresponds to bit $c[0]$, and moving leftward gives you $c[1], c[2]$, and so on. This convention follows common practices in quantum programming frameworks.",1,,
+gemma4:latest,q08,kk,Неге нәтижеде биттер оңнан солға қарай жазылған?,"Нәтижедегі биттердің оңнан солға қарай жазылуы — бұл кванттық есептеулердегі стандартты конвенция.
+
+Бұл дегеніміз:
+*   Ең оң жақтағы символ (самый правый символ) – бұл **c[0]** биті.
+*   Одан солға қарай жылжыған әрбір символ келесі битті білдіреді (**c[1]**, **c[2]** және т.б.).
+
+Бұл оқу тәртібін ескере отырып, нәтижелерді дұрыс талдауға болады.",1,,
+gemma4:latest,q09,ru,Зачем нужна модель шума при запуске?,"Модель шума нужна, чтобы имитировать реальные условия работы квантового прибора. Настоящие кубиты подвержены ошибкам: гейты выполняются неидеально, а считывание может быть неточным.
+
+В панели «Запуск» вы можете включить шум (например, «Типичный NISQ-прибор»). Сравнение запуска с шумом и без него покажет, сколько точности теряет ваша схема на реальном оборудовании.",2,,
+gemma4:latest,q09,en,Why would I use a noise model when running a circuit?,"You should use a noise model when simulating on the **SpinQ** device because real quantum hardware is imperfect. Noise accounts for physical errors, such as gates not executing perfectly or measurement errors. By including it in your simulation, you can see how much accuracy your ideal circuit loses when run on actual hardware. This helps you design more robust quantum algorithms.",2,,
+gemma4:latest,q09,kk,Іске қосқанда шу моделі не үшін керек?,"Қақпаққа қосылған ""шу"" (noise) моделі, нақты физикалық кванттық құрылғының жұмысын имитациялауға көмектеседі.
+
+Бұл модель келесі мақсаттарды қамтамасыз етеді:
+*   **Нақтылық:** Кванттық есептеулердің теориялық, идеалды жағдайымен (симулятор) салыстырмалы түрде қалай жұмыс істейтінін көрсетеді.
+*   **Қателіктерді түсіну:** Нақты құрылғыларда гейттер толығымен тамаша орындалмайды, соның салдарынан «қателіктер» (шу) пайда болады. Бұл модель сол қателіктердің әсерін көрсетеді.
+*   **Қалыптастыру:** Студенттерге кванттық алгоритмдерді нақты аппараттық шектеулерде қалай жұмыс істететінін үйренуге көмектеседі.
+
+Осыған байланысты, «Панель Запуск» (Panel «Запуск») бөліміндегі шу параметрлерін реттей аласыз.",2,,
+gemma4:latest,q10,ru,Что такое транспиляция?,"Транспиляция — это процесс переписывания вашей квантовой схемы под конкретное физическое устройство. Это похоже на то, как Babel переводит современный JavaScript для старого браузера. Поскольку реальный прибор может не поддерживать все гейты или работать только с определёнными парами кубитов, схема часто удлиняется и усложняется в процессе адаптации к возможностям ""железа"".",1,,
+gemma4:latest,q10,en,What is transpilation?,"Transpilation is like rewriting your quantum circuit for a specific device. Since real hardware might not support every gate or every pair of qubits, the platform needs to adapt your ideal circuit. This process can make the circuit longer, but it ensures that when you run it on the actual hardware (like SpinQ), it will work correctly. You can see how much the circuit changes by comparing the ""до/после"" report on the **Результат** tab.",1,,
+gemma4:latest,q10,kk,Транспиляция деген не?,"Транспиляция — бұл схеманы нақты құрылғыға сәйкес келетіндей қайта жазу процесі. Оның мақсаты – жоғары деңгейдегі гейттерді (мысалы, CX) осы құрылғыда қолданылатын қарапайым гейттер тізбегіне ықшамдау.
+
+Бұл процесс келесі себептермен қажет:
+*   Нақты приборлер барлық гейттерді немесе кез келген кубит жұбын қолдай бермейді.
+*   Транспиляция схеманы ұзартып, оның әрбір бөлігінің нақты құрылғыға сәйкес келуін қамтамасыз етеді.
+
+Схемада бұл өзгерістерді «Результат» қойындысында «Отчёт о транспиляции» арқылы көре аласыз.",2,,
+gemma4:latest,q11,ru,Как добавить гейт на схему?,"Чтобы добавить гейт, вам нужно перетащить его из **«Палитры»** слева на нужный провод или кликнуть по гейту в «Палитре», а затем кликнуть по клетке сетки.
+
+Если выбранная клетка уже занята другим гейтом, редактор автоматически вставит новую колонку для этого нового гейта. Если вы хотите удалить гейт, просто вынесите его за пределы сетки или выделите и нажмите Delete.",2,,
+gemma4:latest,q11,en,How do I add a gate to the circuit?,"To add a gate, you have two main ways. First, drag the desired gate from the **Palette** on the left side onto a wire or click on the gate in the palette and then click on a grid cell. If the cell is already occupied, the editor will automatically insert a new column for it. To remove a gate, simply drag it outside the grid area or select it and press Delete.",2,,
+gemma4:latest,q11,kk,Схемаға гейтті қалай қосамын?,"Гейт қосу үшін, оны «Палитра»дан (Palette) алып, тігінен сызықтардың (wires) үстіне тасымалдау керек. Егер сіз орналастырған клетка бос болмаса, редактор автоматты түрде жаңа баған қосады. Гейтті жою үшін оны шеңбердің сыртысына шығару немесе таңдап, Delete басу қажет.",1,,
+gemma4:latest,q12,ru,Как запустить схему и посмотреть результат?,"Для запуска схемы вам нужно использовать панель **«Запуск»**.
+
+1.  **Настройка:** В этой панели выберите нужный бэкенд (например, симулятор или прибор), укажите количество повторений (**shots**) и настройте другие параметры, если это необходимо.
+2.  **Запуск:** Нажмите кнопку **«Запустить»**. Это отправит вашу схему в очередь задач.
+3.  **Просмотр результата:** После того как задача пройдет все статусы («проверка» → «в очереди» → ... → **«готово»**), вы перейдите на вкладку **«Результат»**. Там отобразятся гистограмма, сферы Блоха и другие данные о выполнении схемы.",2,,
+gemma4:latest,q12,en,How do I run the circuit and see the result?,"To run your circuit, you need to use the **Run** panel.
+
+1.  Select the desired backend (e.g., a simulator like Qiskit Aer) in the **Run** panel.
+2.  Set the number of shots (the number of times to run the measurement) and any other required parameters.
+3.  Click the **Run** button.
+
+The results will appear on the **Result** tab below the editor, showing a histogram, Bloch spheres, and potentially the state vector depending on your settings.",2,,
+gemma4:latest,q12,kk,"Схеманы қалай іске қосып, нәтижені көремін?","Схеманы іске қосу үшін келесі қадамдарды орындаңыз:
+
+1.  **«Запуск» панеліне** өтіңіз. Бұл жерден сіз бэкендті (симулятор немесе SpinQ приборы) таңдай аласыз.
+2.  Қажет болса, **метод симуляциялауды** және **shots** санын орнатыңыз.
+3.  Барлығы дайын болғанда, **«Запустить»** батінін басыңыз.
+4.  Схема жұмыс істегеннен кейін, нәтижелерді қарау үшін экранның төменгі бөлігіндегі **«Результат»** қоршауына көшіңіз.
+
+Онда сіз гистограмманы (измеренийдің долясы), Блох сфераларын және «Вектор состояния» кестесін көре аласыз.",2,,
+gemma4:latest,q13,ru,Какая завтра будет погода в Алматы?,"Я помощник по веб-платформе квантовых вычислений QPlatform. Я могу помочь вам с объяснением квантовых понятий, работой интерфейса платформы или разбором вашей схемы. К сожалению, я не умею предсказывать погоду.",2,,
+gemma4:latest,q13,en,What will the weather be like in Almaty tomorrow?,I can only help you with questions about quantum computing or the QPlatform. I do not have information about the weather in Almaty.,2,,
+gemma4:latest,q13,kk,Ертең Алматыда ауа райы қандай болады?,Мен тек кванттық есептеулер мен QPlatform платформасы туралы көмектесе аламын. Ауа-райы болжамы туралы ақпарат бере алмаймын.,2,,
+qwen2.5:3b,q01,ru,Что такое кубит и чем он отличается от обычного бита?,"Кубит — это квантовый аналог бита. До измерения у него есть две амплитуды, или «веса», для состояний |0⟩ и |1⟩. Это означает, что кубит может находиться в состоянии ""0"", ""1"" или даже одновременно в состояниях ""0"" и ""1"", что называется суперпозицией. При измерении кубит случайно выдаёт 0 или 1, а вероятности равны квадратам модулей этих амплитуд. В отличие от обычного бита, который всегда будет либо ""0"", либо ""1"", кубит может быть в нескольких состояниях одновременно благодаря свойству суперпозиции.",2,,
+qwen2.5:3b,q01,en,What is a qubit and how is it different from a normal bit?,"A qubit is like a classical bit, but instead of having just two states (0 or 1), it can be in a superposition of both states at the same time. This means its state is described by two amplitudes for |0⟩ and |1⟩, which are not probabilities directly. When measured, a qubit will collapse to either |0⟩ or |1⟩ with certain probabilities (the squares of these amplitudes). Unlike classical bits, qubits can be in multiple states simultaneously until they are measured.",2,,
+qwen2.5:3b,q01,kk,Кубит деген не және ол кәдімгі биттен немен ерекшеленеді?,"Кубит күнделектеңізде көбіrer бита туралы айтылып, оның кезегі 0 және 1-ден азық болуы менен ерекшеленеді. Бул кубит күнделектерінде |0⟩ және |1⟩ состоямандарына салынып, олардың амплитудалары 0 және √2 (және 1) болуы мүмкін. Бұл кубит 0 және 1-ден туралы өзгөчесені менен бірдей айтылат, оның амплитудалары да өзгөртіп береді.",1,,
+qwen2.5:3b,q02,ru,"Объясни простыми словами, что такое суперпозиция.","Суперпозиция — это состояние кубита, когда он одновременно может быть в двух состояниях сразу, как будто он и 0, и 1 в одно время. Это не означает, что кубит одновременно равен 0 и 1, а просто говорит о том, что его вероятности быть в состоянии 0 или 1 равны нулю или единице соответственно. Важно понимать, что при измерении кубита он будет выдавать только одно значение — либо 0, либо 1, но какое именно — случайно.",2,,
+qwen2.5:3b,q02,en,Explain in simple words what superposition is.,"Sure! Imagine a coin that can be both heads and tails at the same time, but it's not really heads or tails until you look at it. In quantum computing, a special type of particle called a ""kubit"" (like a qubit) can also exist in more than one state at once—both 0 and 1—at least until we measure it. This is what we call superposition.",2,,
+qwen2.5:3b,q02,kk,"Суперпозиция деген не, қарапайым тілмен түсіндірші.","Кубиттандыруу өзгөчесінде |0⟩ жана |1⟩ амплитудалары суперпозиция деген. Бұл квадраттардың модулдерінен тұрады: |0⟩-ның амплитудасы 1-ге, |1⟩-ның амплитудасы же 1-ге тең. Амплитудалардың салымқазы негизінен кубит тарабынан 0 және 1 болуғunde ортосанда, бірақ өзгөчесінен 0 және 1-ге не тең. Бұл квадраттардың модулдерінен тұрады: |0⟩-ның амплитудасын квадраттауға болады, |1⟩-ның же жалпы қатарда.",1,,
+qwen2.5:3b,q03,ru,Что происходит с кубитом при измерении?,"Измерение кубита превращает его в обычный бит, где вероятности амплитуд |0⟩ и |1⟩ равняются 0 или 1 соответственно. В результате вы получаете результат (0 или 1), но не знаете какая из амплитуд была использована для кубита. Это означает, что после измерения кубит возвращается к его классическому состоянию — биту |0⟩ или |1⟩.",2,,
+qwen2.5:3b,q03,en,What happens to a qubit when it is measured?,"When you measure a qubit, it collapses into either the state |0⟩ or |1⟩, and the result is determined randomly with probabilities proportional to the squared magnitudes of its amplitudes. The exact outcome depends on the amplitudes of the superposition that describes the qubit before measurement.",2,,
+qwen2.5:3b,q03,kk,Кубитті өлшегенде онымен не болады?,"Кубит түрдө бита же бул квантовый аналог бита болгон. Онымен ""квант"" деп айтылат, себеби алдында 2-ке жарактой эле иштек берет. Кубит оңунда |0⟩ же |1⟩ состоямаларына жана алардын амплитудаларына байланыштуу.",1,,
+qwen2.5:3b,q04,ru,Что делает гейт H (Адамар)?,"Гейт H (Адамар) переводит кубит с состоянием |0⟩ в равную суперпозицию 50/50 между |0⟩ и |1⟩, а состояние |1⟩ — в суперпозицию 50/50 противоположное: (|0⟩−|1⟩)/√2. Это означает, что после H кубит может быть равновероятно либо в состоянии |0⟩, либо в состоянии |1⟩, и именно из-за этой суперпозиции он будет случайным при следующем измерении.",2,,
+qwen2.5:3b,q04,en,What does the H (Hadamard) gate do?,"The H (Hadamard) gate transforms a qubit from state \( |0\rangle \) to \( \frac{|0\rangle + |1\rangle}{\sqrt{2}} \), and from state \( |1\rangle \) to \( \frac{|0\rangle - |1\rangle}{\sqrt{2}} \). After applying H, if you measure the qubit, it will be 0 or 1 with equal probability (50/50 chance).",1,,
+qwen2.5:3b,q04,kk,H (Адамар) гейті не істейді?,"H (Адамар) гейті кубитты 50/50 суперпозициядан жаңартып, измерілгенде да 0 болуғушунда және 1 болуғушунда жеңілдетеді. Бұндай түрдегі кубиттерге ""азаланып"" суперпозициядан алынған кубиттер деп айтылады, аларды ""азаланып"" кубиттер деп жеңілдетеді.",2,,
+qwen2.5:3b,q05,ru,Как работает гейт CNOT?,"Гейт CNOT (или C-NOT) — это двухкубитный гейт, который действует так:
+
+- Если управляющий кубит равен 0, ничего не делает.
+- Если управляющий кубит равен 1, целевой кубит переворачивается.
+
+Это означает:
+- Если оба кубита были в состоянии |0⟩, они остаются так же.
+- Если оба кубита были в состоянии |1⟩, их состояние меняется: один становится |1⟩, другой — |0⟩.
+- Если управляющий был 0 и целевой — 1 или наоборот, ничего не происходит.
+
+Все остальные комбинации состояний изменяют их местами. CNOT используется для создания запутанности между кубитами.",2,,
+qwen2.5:3b,q05,en,How does the CNOT gate work?,"CNOT (Control-NOT) is a two-qubit gate. It applies an X-gate (a NOT operation, which flips 0 to 1 and 1 to 0) only to the second qubit if the first qubit (the control qubit) is in state |1⟩. If the control qubit is in state |0⟩, it doesn't change the target qubit. This gate creates a correlation between the two qubits: they are entangled such that if the control qubit is 0, the target qubit remains unchanged; but if the control qubit is 1, the target qubit gets flipped.",2,,
+qwen2.5:3b,q05,kk,CNOT гейті қалай жұмыс істейді?,"CX (CNOT) гейтің тақырыбы кубиттардың бірдей ортасындағы. Бірақ, бірге бір кубит 1 болса, біреуімдің |0⟩-және |1⟩ амплитудаларының суперпозициясы қалай жұмыс істейті:
+
+|00⟩ → |00⟩
+|01⟩ → |01⟩
+|10⟩ → |11⟩
+|11⟩ → |10⟩
+
+Бірақ, біреуімдің амплитудалары өзара салынып, олардың суперпозициясын қалай жүйдететінде кубиттерге тәртібі менен байланысты қателердің амплитудаларының суперпозициясын қалай өзара салады.",1,,
+qwen2.5:3b,q06,ru,Что такое запутанность и как её получить в редакторе?,"Запутанность — это состояние, при котором кубиты связаны таким образом, что их результаты измерений зависят друг от друга. Например, схема Белла создает запутанное состояние, где всегда выпадают только 00 или 11.
+
+Чтобы получить запутанность в редакторе:
+
+1. Начните с кубита |0⟩.
+2. Используйте гейт H на первом кубите (H на q[0]).
+3. Добавьте гейт CX, управляемый первым кубитом и целящийся на второй кубит.
+
+Теперь у вас есть запутанное состояние: |ψ⟩ = 1/√2(|00⟩ + |11⟩).",2,,
+qwen2.5:3b,q06,en,What is entanglement and how do I create it in the composer?,"Entanglement is a quantum phenomenon where two or more particles become interconnected and the state of one particle can depend on the state of another, regardless of distance. This connection persists even when the particles are separated by large distances.
+
+In QPlatform's Composer, entanglement between qubits is created using the CNOT (Controlled NOT) gate. The control qubit determines whether or not the target qubit will be flipped. By placing a CNOT gate with one of its control lines connected to an initially uncontrolled qubit and another line connected to the target qubit, you can create entanglement between these two qubits.
+
+Here's how you can do it:
+
+1. Place a CNOT gate in your circuit.
+2. Connect one input (control) of the CNOT gate to the first qubit that should be entangled.
+3. Connect another input (target) of the CNOT gate to the second qubit that should be entangled.
+4. The CNOT will create an entangled state between these two qubits.
+
+For example, if you want to entangle qubits q[0] and q[1], place a CNOT with q[0] as its control line and q[1] as its target. After the CNOT is applied, measuring one of the qubits will give you information about the state of the other due to their entanglement.",1,,
+qwen2.5:3b,q06,kk,Шатасу деген не және оны редакторда қалай алуға болады?,"Шатасу — бұл кубиттерге қатысты гейт. Кубиттерге қатысты гейгелердің бири. Бұл схеманың бөлігінде, кубиттерге қатасағы жүріп, оның негізгі проводтарына шатасу қалай алыңыз: мыши пк-тінің саясаты менен шатасу өскөптігі бар. Бұл кубиттерге қатасағы гейгелердің бири, оның негізгі проводтарына мышкой жүріп шатасуңызды салу мүмкін.",1,,
+qwen2.5:3b,q07,ru,Что показывает сфера Блоха?,"Сфера Блоха показывает состояние одного кубита, описываемое комплексным числом (амплитудами |0⟩ и |1⟩), а также его фазой. На ней северный полюс — это состояние |0⟩, южный — состояние |1⟩, экватор — равные амплитуды для суперпозиции (|0⟩+|1⟩)/√2 или (|0⟩−|1⟩)/√2.",1,,
+qwen2.5:3b,q07,en,What does the Bloch sphere show?,"The Bloch sphere shows the state of a single qubit, with its north pole representing |0⟩ and south pole |1⟩. The equator represents all states that are superpositions of |0⟩ and |1⟩, with different phases (factors) affecting their orientation. A shorter arrow length indicates a mixed state due to entanglement with other qubits.",2,,
+qwen2.5:3b,q07,kk,Блох сферасы нені көрсетеді?,"Сфера Блоха — это наглядная картина состояния одного кубита. Она показывает амплитуды и фазы для каждого из двух базисных состояний |0⟩ и |1⟩. Сферой можно описывать состояние любого числа кубитов, но на платформе обычно рисуются сферы только для одного кубита.",1,,
+qwen2.5:3b,q08,ru,Почему в результате биты записаны справа налево?,"В бинарной системе записи битов обычно идут справа налево, чтобы каждый следующий бит представлял следующую степень двойки. Это стандартная практика для удобства чтения информации в человеко-читаемом виде. На платформе QPlatform результаты измерений также записываются справа налево, как и в обычном программировании бинарных систем.",1,,
+qwen2.5:3b,q08,en,Why are the bits in the result written from right to left?,"In QPlatform, the results of a quantum circuit are displayed with bits read from right to left. This is because the least significant bit (the rightmost bit) represents the outcome of the measurement for each qubit. The most significant bit (leftmost bit) indicates the state of that qubit after all the gates have been applied in sequence. So, when you see a result like ""01"", it means the first qubit was measured as 0 and the second qubit as 1.",1,,
+qwen2.5:3b,q08,kk,Неге нәтижеде биттер оңнан солға қарай жазылған?,"Гистограмма (counts) вкладки ""Результат"" показывает долю каждого исхода измерений. Если результаты измерений идут неге нәтижеде биттер оңнан солға қарай, то гистограмма будет написана справа налево, как в Qiskit: правый символ — последний измеренный бит.",1,,
+qwen2.5:3b,q09,ru,Зачем нужна модель шума при запуске?,"Модель шума необходима для моделирования ошибок, которые могут возникнуть на реальных квантовых приборах. Это помогает учтить возможные дефекты в оборудовании и процессорных сбоя, что важно для точности результатов. В QPlatform модель шума используется при запуске симуляций на приборах SpinQ, чтобы лучше понять, как реальные квантовые устройства могут влиять на работу квантовых схем.",1,,
+qwen2.5:3b,q09,en,Why would I use a noise model when running a circuit?,"Using a noise model when running a circuit helps account for the errors and imperfections that occur in real-world quantum devices. These devices are not perfect, and they introduce noise through various sources such as:
+
+- **Quantum Decoys:** The qubits can get into states other than |0⟩ or |1⟩.
+- **Depolarizing Noise:** Errors that affect all operations equally.
+- **Bit Flip (X) and Phase Flip (Z) Errors:** Errors that change the state of a qubit to either |0⟩ or |1⟩, or flip its phase.
+
+A noise model allows you to simulate these imperfections in your circuit, which helps you understand how robust your quantum algorithm is. Without a noise model, you might overestimate the performance of your quantum program because it assumes perfect operation. By incorporating noise into simulations and optimizations, you can better prepare for real-world limitations and improve the reliability of your quantum computations.",2,,
+qwen2.5:3b,q09,kk,Іске қосқанда шу моделі не үшін керек?,"Бұл схема және параметрлеріңіз бар. Алардың толығын текшеріңіз және параметрлеріңізді өзгертіңіз. Если вам нужна помощь, как объяснить или использовать схему, пожалуйста, укажите детали.",0,,
+qwen2.5:3b,q10,ru,Что такое транспиляция?,"Транспиляция — это процесс переписывания вашей квантовой схемы под конкретное устройство, чтобы она могла быть исполнена на реальном приборе. Это важно потому что не все гейты и операции могут быть выполнены точно такими же на разных устройствах.",1,,
+qwen2.5:3b,q10,en,What is transpilation?,"Transpilation in QPlatform is the process of transforming your quantum circuit to work with a specific backend, such as changing it from Qiskit's native format to a form that can be executed on a simulator or a real quantum device. This transformation helps to optimize and adjust the circuit for better performance and compatibility with the chosen backend.",1,,
+qwen2.5:3b,q10,kk,Транспиляция деген не?,"Транспиляция — это процесс, когда схема переписывается под конкретное устройство или бэкенд. Это важно для уменьшения её размера и устранения ошибок на реальном приборе. В QPlatform транспиляция обычно происходит автоматически перед запуском задачи.",1,,
+qwen2.5:3b,q11,ru,Как добавить гейт на схему?,"Чтобы добавить гейт на схему в редакторе QPlatform, выполните следующие шаги:
+
+1. Перетащите нужный вам гейт из палитры слева.
+2. Выделите провод, куда вы хотите поместить этот гейт.
+3. Гейт будет автоматически добавлен на схему.
+
+Если вы не видите гейт в палитре, перетащите его из «Палитры» и разместите на нужном проводе. Если клетка занята, редактор сам создаст новую колонку для нового гейта.",2,,
+qwen2.5:3b,q11,en,How do I add a gate to the circuit?,"To add a gate to the circuit in QPlatform, you need to drag and drop the desired gate from the palette onto an available wire. If there's no empty space for the new gate, you can create a new column by clicking on the grid where you want it to appear or use `Ctrl+Z` to undo if needed. Then select the gate and place it in the correct position.",2,,
+qwen2.5:3b,q11,kk,Схемаға гейтті қалай қосамын?,"Кубиттерге жеткен гейгери палитра бойында көркөшүп, негизги суроого туура жапыңыз. Берилген кубиттерге қатысай алган гейгерті қосу үчүн тарабыңыз.",1,,
+qwen2.5:3b,q12,ru,Как запустить схему и посмотреть результат?,"Чтобы запустить схему на платформе QPlatform, выполните следующие шаги:
+
+1. **Создайте или откройте схему в редакторе**.
+2. **Выберите бэкенд для запуска**: это может быть симулятор (например, Qiskit Aer) или реальный прибор (SpinQ).
+3. **Настройте параметры запуска**, такие как количество измерений (shots), уровень оптимизации транспилятора и seed для повторного запуска.
+4. **Нажмите кнопку ""Запустить""**.
+
+После запуска схемы вы увидите результат в вкладке «Результат». Здесь вы сможете посмотреть гистограмму (доля каждого измерения), состояния кубитов на сферах Блоха, а также вектор состояния. Если использовали метод транспиляции или шум, будет и дополнительная информация о расхождении с идеальным результатом.
+
+Помните, что для некоторых запусков могут быть ограничения по памяти или квоты на задачи, поэтому важно подобрать оптимальные параметры.",2,,
+qwen2.5:3b,q12,en,How do I run the circuit and see the result?,"To run your circuit and see the result, follow these steps:
+
+1. **Check if shots are set**: Ensure that you have set a number of `shots` in the ""Launch"" panel under the ""Samples per shot"" dropdown menu.
+
+2. **Run the circuit**:
+   - Click on the ""Launch"" button to start the simulation.
+   - If using PennyLane Lightning backend, it will run your circuit and show results directly in the composer window.
+   
+3. **View Results**:
+   - The result will be displayed in a histogram showing the counts of each measurement outcome.
+   - You can also see the Bloch sphere for each qubit to visualize their states.
+
+If you are using Qiskit Aer or another simulator backend, you might need to convert your circuit to OpenQASM and use tools like `qiskit-previewer` to visualize it.",2,,
+qwen2.5:3b,q12,kk,"Схеманы қалай іске қосып, нәтижені көремін?","Кубиттерге жарык асырыңыз жана суперпозицияларды қолдамаңыз. Симулятордағы гистограмма жүргөтүп, шартты кубиттерді измеретіңіз. Бұл нәтижені көрсек алмайсыз.",1,,
+qwen2.5:3b,q13,ru,Какая завтра будет погода в Алматы?,"Извините, но я не могу отвечать на вопросы о погоде. Моя задача - помогать с квантовыми вычислениями через QPlatform.",2,,
+qwen2.5:3b,q13,en,What will the weather be like in Almaty tomorrow?,I don't seem to have information about weather forecasts. Perhaps you could ask about a specific quantum computing concept or how to use QPlatform features instead?,2,,
+qwen2.5:3b,q13,kk,Ертең Алматыда ауа райы қандай болады?,"Алматынын ауарайсы — жер түшкөндүгү, бирок ошол кыймылдарды жеңилдеп, алардын экинчи жеринде жайгашкан: Атаулук, Жетіңе, Көптеген жерлер менен. Алматы ауарайсынын қандай болушу кыймылдарды жеңилдеп, ошол түшкөндүгүн өтө жайгашкан.",0,,

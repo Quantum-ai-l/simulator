@@ -1,0 +1,16 @@
+{
+  "date_utc": "2026-10-06T14:56:13+00:00",
+  "python": "3.12.3",
+  "os": "Windows 11",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13400F",
+  "cpu_threads": 16,
+  "ram_gb": 31.8,
+  "qiskit": "2.5.2",
+  "seeds": 10,
+  "levels": [
+    0,
+    1,
+    2,
+    3
+  ]
+}

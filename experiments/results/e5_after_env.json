@@ -1,0 +1,19 @@
+{
+  "date_utc": "2026-10-23T15:39:30+00:00",
+  "python": "3.12.3",
+  "os": "Linux 5.15.167.4-microsoft-standard-WSL2",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13400F",
+  "cpu_threads": 16,
+  "ram_gb": 15.5,
+  "qiskit": "2.5.2",
+  "stand": "deploy/docker-compose.yml: nginx, uvicorn ×4, celery -c 8, postgres 16, redis 7 (Docker в WSL2)",
+  "levels": [
+    1,
+    10,
+    25,
+    50
+  ],
+  "seconds": 90,
+  "qubits": 5,
+  "poll_s": 0.7
+}

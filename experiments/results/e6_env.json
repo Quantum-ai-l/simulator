@@ -1,0 +1,16 @@
+{
+  "date_utc": "2026-10-19T16:23:18+00:00",
+  "python": "3.12.3",
+  "os": "Windows 11",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13400F",
+  "cpu_threads": 16,
+  "ram_gb": 31.8,
+  "qiskit": "2.5.2",
+  "ollama": "0.31.1",
+  "models": [
+    "gemma4:latest",
+    "qwen2.5:3b"
+  ],
+  "gpu": "NVIDIA GeForce RTX 4060 Ti, 16380 MiB, 610.88",
+  "questions": 39
+}

@@ -1,0 +1,22 @@
+{
+  "date_utc": "2026-10-15T12:50:49+00:00",
+  "python": "3.12.3",
+  "os": "Linux 5.15.167.4-microsoft-standard-WSL2",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13400F",
+  "cpu_threads": 16,
+  "ram_gb": 15.5,
+  "qiskit": "2.5.2",
+  "gpu": "NVIDIA GeForce RTX 4060 Ti, 16380 MiB, 591.86",
+  "repeats": 5,
+  "shots": 1000,
+  "random_depth": 20,
+  "stop_after_s": 30.0,
+  "gpu_memory_gb": 16.0,
+  "cpu_max_qubits": 28,
+  "remeasured": [
+    "qft:lightning_qubit"
+  ],
+  "qiskit_aer": "0.17.2",
+  "pennylane_lightning": "0.45.0",
+  "pennylane_lightning_gpu": "0.45.0"
+}

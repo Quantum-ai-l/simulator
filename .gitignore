@@ -1,0 +1,25 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+frontend/e2e/.results/
+frontend/playwright-report/
+frontend/test-results/
+
+# секреты
+.env
+deploy/.env
+
+# IDE
+.idea/
+.vscode/

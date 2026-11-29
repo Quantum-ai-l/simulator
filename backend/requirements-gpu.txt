@@ -1,0 +1,9 @@
+# Ставится ТОЛЬКО на Linux с NVIDIA (в т.ч. WSL2). См. deploy/GPU.md.
+# Порядок: pip install -r requirements.txt && pip uninstall -y qiskit-aer && pip install -r requirements-gpu.txt
+#
+# GPU-сборка Aer заменяет модуль qiskit_aer — CPU-пакет qiskit-aer надо удалить, версии должны совпадать.
+# На PyPI сборки 0.17 есть только под CUDA 11 (qiskit-aer-gpu для CUDA 12 остановился на 0.15.1).
+# CUDA 11.8 поддерживает до Ada (RTX 40xx) включительно; для RTX 5090 (sm_120) Aer собирается из исходников.
+# Проверено 15.10.2026 на RTX 4060 Ti 16 ГБ, WSL2 Ubuntu 24.04, драйвер 591.86.
+qiskit-aer-gpu-cu11==0.17.2
+pennylane-lightning-gpu>=0.42,<0.46

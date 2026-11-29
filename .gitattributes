@@ -1,0 +1,4 @@
+# LF везде: файлы попадают в Linux-контейнеры и на сервер
+* text=auto eol=lf
+*.png binary
+*.ico binary
