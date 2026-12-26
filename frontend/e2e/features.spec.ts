@@ -150,27 +150,28 @@ test("экспорт схемы в SVG и PNG", async ({ page }) => {
 
 test("кабинет и админ-панель: квота меняется без перезапуска (критерий №11)", async ({ page, browser }) => {
   await login(page, "admin");
-  await page.getByRole("link", { name: "Кабинет" }).click();
-  await expect(page.getByText("Задачи за 24 часа")).toBeVisible();
+  await page.getByRole("link", { name: "Главная" }).click();
+  await expect(page.getByText("Задачи за 24 ч")).toBeVisible();
   await page.screenshot({ path: "e2e/.results/dashboard.png" });
 
-  await page.getByRole("link", { name: "Админ" }).click();
+  await page.getByRole("link", { name: "Администрирование" }).click();
+  await page.getByRole("button", { name: "Изменить student@e2e.kz" }).click();
   await expect(page.getByLabel("student@e2e.kz Кубиты")).toBeVisible();
   await page.screenshot({ path: "e2e/.results/admin.png" });
   const field = page.getByLabel("student@e2e.kz Кубиты");
-  await field.fill("5");
+  await field.fill("7");
   await page.getByRole("row", { name: /student@e2e\.kz/ }).getByRole("button", { name: "Сохранить" }).click();
   await expect(page.getByRole("row", { name: /student@e2e\.kz/ }).getByRole("button", { name: "Сохранено" })).toBeVisible();
 
-  // студент в отдельной сессии сразу видит новый лимит
+  // пользователь в отдельной сессии сразу видит новый лимит
   const ctx = await browser.newContext();
   const student = await ctx.newPage();
   await login(student);
-  await student.getByRole("link", { name: "Кабинет" }).click();
-  await expect(student.getByText(/до 5 кубитов/)).toBeVisible();
+  await student.getByRole("link", { name: "Аккаунт" }).click();
+  await expect(student.getByRole("definition").filter({ hasText: /^7$/ })).toBeVisible();
   await ctx.close();
 
-  await field.fill("24"); // вернуть как было для остальных тестов
+  await field.fill("32"); // вернуть как было для остальных тестов
   await page.getByRole("row", { name: /student@e2e\.kz/ }).getByRole("button", { name: /Сохранить|Сохранено/ }).click();
 });
 

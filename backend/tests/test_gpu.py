@@ -17,10 +17,10 @@ def ghz_ir(n: int) -> dict:
 
 
 @pytest.mark.parametrize("backend", ["aer_sv_gpu", "lightning_gpu"])
-def test_bell_on_gpu(student, backend):
-    r = student.post("/api/jobs", json={"ir": bell_ir(), "backend_id": backend, "shots": 2000})
+def test_bell_on_gpu(member, backend):
+    r = member.post("/api/jobs", json={"ir": bell_ir(), "backend_id": backend, "shots": 2000})
     assert r.status_code == 201, r.text
-    job = wait_job(student, r.json()["id"])
+    job = wait_job(member, r.json()["id"])
     assert job["status"] == "COMPLETED", job
     counts = job["result"]["counts"]
     assert set(counts) <= {"00", "11"}
@@ -30,7 +30,7 @@ def test_bell_on_gpu(student, backend):
 
 
 @pytest.mark.parametrize("backend", ["aer_sv_gpu", "lightning_gpu"])
-def test_bit_order_on_gpu(student, backend):
+def test_bit_order_on_gpu(member, backend):
     ir = {
         "qregs": [{"name": "q", "size": 2}],
         "cregs": [{"name": "c", "size": 2}],
@@ -40,13 +40,13 @@ def test_bit_order_on_gpu(student, backend):
             {"id": "m1", "gate": "measure", "targets": [1], "clbits": [1], "column": 1},
         ],
     }
-    job = wait_job(student, student.post("/api/jobs", json={"ir": ir, "backend_id": backend, "shots": 50}).json()["id"])
+    job = wait_job(member, member.post("/api/jobs", json={"ir": ir, "backend_id": backend, "shots": 50}).json()["id"])
     assert job["result"]["counts"] == {"01": 50}
 
 
-def test_auto_picks_gpu_for_wide_circuit(student):
-    r = student.post("/api/jobs", json={"ir": ghz_ir(22), "backend_id": "auto", "shots": 200})
-    job = wait_job(student, r.json()["id"])
+def test_auto_picks_gpu_for_wide_circuit(member):
+    r = member.post("/api/jobs", json={"ir": ghz_ir(22), "backend_id": "auto", "shots": 200})
+    job = wait_job(member, r.json()["id"])
     assert job["status"] == "COMPLETED", job
     assert job["backend_id"] == "aer_sv_gpu"
     assert set(job["result"]["counts"]) == {"0" * 22, "1" * 22}

@@ -27,7 +27,7 @@ export function CodeView({ tab }: { tab: (typeof TABS)[number]["id"] }) {
       >
         {copied ? t("composer.code.copied") : t("composer.code.copy")}
       </button>
-      <pre className="max-h-80 overflow-auto rounded-md bg-sunken p-3 font-mono text-xs leading-relaxed">{code}</pre>
+      <pre className="max-h-80 overflow-auto rounded-[var(--radius-control)] bg-sunken p-3 font-mono text-xs leading-relaxed">{code}</pre>
     </div>
   );
 }

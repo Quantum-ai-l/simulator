@@ -5,7 +5,7 @@ export interface User {
   id: number;
   email: string;
   full_name: string;
-  role: "guest" | "student" | "researcher" | "instructor" | "admin";
+  role: "guest" | "researcher" | "admin";
   organization: string;
   is_active: boolean;
 }
@@ -42,6 +42,10 @@ export interface Backend {
   status: "online" | "busy" | "offline" | "calibrating" | "disabled";
   queue_length: number;
   allowed: boolean;
+  members?: string[]; // у общего бэкенда SpinQ — id приборов
+  devices_free?: number;
+  devices_total?: number;
+  pool?: string; // у отдельного прибора — id общего бэкенда
 }
 
 export type JobStatus =
@@ -49,7 +53,7 @@ export type JobStatus =
 
 export const TERMINAL: JobStatus[] = ["REJECTED", "COMPLETED", "FAILED", "TIMEOUT", "CANCELLED"];
 
-export interface CircuitStats {
+interface CircuitStats {
   num_qubits: number;
   depth: number;
   gates: number;
@@ -83,6 +87,8 @@ export interface Job {
   };
   twin_job_id: string | null;
   twin_of: string | null;
+  device_id?: string | null; // на каком приборе SpinQ считали
+  tags?: string[];
   transpile_metrics?: { before: CircuitStats; after: CircuitStats; layout: number[] | null; estimated_fidelity: number | null } | null;
   transpiled_qasm?: string | null;
   ir?: CircuitIR;

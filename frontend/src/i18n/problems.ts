@@ -16,7 +16,7 @@ const UNITS: Record<string, string[]> = {
   en: ["B", "KB", "MB", "GB", "TB", "PB"],
 };
 
-export function formatBytes(bytes: number, lang: string): string {
+function formatBytes(bytes: number, lang: string): string {
   const units = UNITS[lang] ?? UNITS.en;
   let v = bytes;
   let i = 0;

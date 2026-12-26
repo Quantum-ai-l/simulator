@@ -6,6 +6,7 @@ import { type ApiError, api } from "../api/client";
 import { LanguageSwitch, Logo } from "../App";
 import type { Problem } from "../i18n/problems";
 import { useProblemText } from "../i18n/useProblemText";
+import labPhoto from "../assets/lab.webp";
 import { HeroScene } from "./HeroScene";
 
 export function LoginPage() {
@@ -38,31 +39,33 @@ export function LoginPage() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
-      <aside className="relative hidden overflow-hidden bg-shell p-12 text-shell-ink lg:flex lg:flex-col">
-        <div className="flex items-center gap-2.5 text-lg font-semibold">
+      <aside className="relative hidden overflow-hidden bg-night p-12 text-shell-ink lg:flex lg:flex-col">
+        <img src={labPhoto} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-40 grayscale" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-night/80 via-night/70 to-night" />
+        <div className="relative z-10 flex items-center gap-2.5 text-lg font-semibold">
           <Logo size={28} />
-          QPlatform <span className="font-normal text-white/55">Quantum AI</span>
+          QPlatform <span className="font-normal text-shell-muted">Quantum AI</span>
         </div>
         {/* схема «втекает» в Q-сферу: курсор идёт по гейтам, состояние считается настоящим симулятором */}
         <div className="relative -mr-12 mt-6 min-h-[420px] flex-1">
           <HeroScene />
         </div>
         <div className="relative z-10 mt-8 max-w-md">
-          <h1 className="text-4xl leading-tight font-light">{t("auth.heroTitle")}</h1>
-          <p className="mt-4 text-white/70">{t("auth.subtitle")}</p>
-          <ul className="mt-8 space-y-3 text-sm text-white/85">
+          <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.01em]">{t("auth.heroTitle")}</h1>
+          <p className="mt-4 text-shell-muted">{t("auth.subtitle")}</p>
+          <ul className="mt-8 space-y-3 text-sm text-shell-ink">
             {(["feature1", "feature2", "feature3"] as const).map((k) => (
               <li key={k} className="flex gap-3">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#4589ff]" />
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
                 {t(`auth.${k}`)}
               </li>
             ))}
           </ul>
         </div>
-        <p className="relative z-10 mt-10 text-xs text-white/45">{t("auth.lab")}</p>
+        <p className="relative z-10 mt-10 text-xs text-shell-muted">{t("auth.lab")}</p>
       </aside>
-      <main className="flex items-center justify-center p-6">
-        <div className="w-full max-w-sm space-y-6">
+      <main className="flex items-center justify-center bg-panel p-6">
+        <div className="w-full max-w-md space-y-6 p-2 sm:p-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 font-semibold lg:hidden">
               <Logo />
@@ -73,13 +76,13 @@ export function LoginPage() {
             </div>
           </div>
           <div>
-            <h2 className="text-2xl font-semibold">{t(mode === "login" ? "auth.welcome" : "auth.createAccount")}</h2>
+            <h2 className="text-xl font-semibold">{t(mode === "login" ? "auth.welcome" : "auth.createAccount")}</h2>
             <p className="mt-1 text-sm text-muted lg:hidden">{t("auth.subtitle")}</p>
           </div>
           <form onSubmit={submit} className="space-y-4">
-            <div className="grid grid-cols-2 rounded bg-sunken p-0.5 text-sm">
+            <div className="grid grid-cols-2 rounded-[var(--radius-control)] bg-sunken p-1 text-sm">
               {(["login", "register"] as const).map((m) => (
-                <button key={m} type="button" onClick={() => setMode(m)} className={`rounded py-1.5 ${mode === m ? "bg-panel font-medium shadow-sm" : "text-muted hover:text-ink"}`}>
+                <button key={m} type="button" onClick={() => setMode(m)} className={`rounded-[var(--radius-control)] py-1.5 ${mode === m ? "bg-panel font-medium text-ink" : "text-muted hover:text-ink"}`}>
                   {t(`auth.${m}`)}
                 </button>
               ))}
@@ -106,7 +109,7 @@ export function LoginPage() {
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
               />
             </label>
-            {error && <p className="rounded bg-bad-soft p-2 text-sm text-bad">{pt(error)}</p>}
+            {error && <p className="rounded-[var(--radius-control)] bg-bad-soft p-2 text-sm text-bad">{pt(error)}</p>}
             <button className="btn-primary h-10 w-full justify-center" disabled={busy}>
               {t(mode === "login" ? "auth.submitLogin" : "auth.submitRegister")}
             </button>

@@ -9,7 +9,7 @@ import { type CircuitIR, type Op, type ParamDef, newBlockId, newOpId, nQubits } 
 
 export class LayoutError extends CodedError {}
 
-export function wiresOf(op: Pick<Op, "controls" | "targets">): number[] {
+function wiresOf(op: Pick<Op, "controls" | "targets">): number[] {
   return [...op.controls, ...op.targets];
 }
 
@@ -23,23 +23,11 @@ export function maxColumn(ir: CircuitIR): number {
   return ir.ops.reduce((m, op) => Math.max(m, op.column), -1);
 }
 
-export function opsInColumn(ir: CircuitIR, column: number): Op[] {
-  return ir.ops.filter((op) => op.column === column);
-}
-
 export function conflicts(ir: CircuitIR, column: number, lo: number, hi: number, ignoreId?: string): boolean {
   return ir.ops.some((op) => {
     if (op.column !== column || op.id === ignoreId) return false;
     const [a, b] = spanOf(op);
     return a <= hi && lo <= b;
-  });
-}
-
-export function opAt(ir: CircuitIR, wire: number, column: number): Op | undefined {
-  return ir.ops.find((op) => {
-    if (op.column !== column) return false;
-    const [a, b] = spanOf(op);
-    return a <= wire && wire <= b;
   });
 }
 
@@ -52,7 +40,7 @@ export function insertColumns(ir: CircuitIR, column: number, count = 1): void {
  * Ставит операцию в её колонку. Если любая ячейка диапазона занята —
  * вставляется новая колонка, пользователь никогда не видит «здесь занято» (правило 2).
  */
-export function placeOp(ir: CircuitIR, op: Op): void {
+function placeOp(ir: CircuitIR, op: Op): void {
   const [lo, hi] = spanOf(op);
   const n = nQubits(ir);
   if (lo < 0 || hi >= n) throw new LayoutError("LAYOUT_OUT_OF_REGISTER", { n });
@@ -62,7 +50,7 @@ export function placeOp(ir: CircuitIR, op: Op): void {
 }
 
 /** Раскладка гейта по умолчанию при бросании на провод wire. */
-export function defaultWires(gate: string, wire: number, n: number): { targets: number[]; controls: number[] } {
+function defaultWires(gate: string, wire: number, n: number): { targets: number[]; controls: number[] } {
   const spec = GATE_BY_NAME[gate];
   if (!spec) throw new LayoutError("LAYOUT_UNKNOWN_GATE", { gate });
   if (spec.kind === "barrier") return { targets: Array.from({ length: n }, (_, i) => i), controls: [] };
@@ -160,7 +148,7 @@ export function compact(ir: CircuitIR): void {
 }
 
 /** Схема вида w_<слой>_<индекс> — у нового слоя увеличивается номер слоя. */
-export function nextLayerName(name: string, k: number, taken: Set<string>): string {
+function nextLayerName(name: string, k: number, taken: Set<string>): string {
   const m = /^(.*)_(\d+)_(\d+)$/.exec(name);
   let candidate = m ? `${m[1]}_${Number(m[2]) + k}_${m[3]}` : `${name}_${k}`;
   let suffix = 2;
@@ -317,7 +305,7 @@ export function blockBounds(ir: CircuitIR, id: string): { lo: number; hi: number
 }
 
 /** Блоки без операций (все гейты удалены по одному) убираются из списка. */
-export function dropEmptyBlocks(ir: CircuitIR): void {
+function dropEmptyBlocks(ir: CircuitIR): void {
   const used = new Set(ir.ops.map((op) => op.group).filter(Boolean));
   ir.templates = (ir.templates ?? []).filter((b) => used.has(b.id));
 }

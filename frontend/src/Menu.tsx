@@ -4,10 +4,11 @@
 
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 
-export interface MenuItem {
+interface MenuItem {
   label: string;
   onSelect: () => void;
   disabled?: boolean;
+  danger?: boolean; // опасное действие: красный текст
   checked?: boolean; // задан — пункт-переключатель (язык, тема) с галочкой у выбранного
 }
 
@@ -23,12 +24,14 @@ export function Menu({
   align = "start",
   children,
   className = "btn",
+  onOpen,
 }: {
   label: string; // подпись для экранного диктора, если в кнопке значок
   sections: MenuSection[];
   align?: "start" | "end";
   children?: ReactNode; // содержимое кнопки; по умолчанию — label и стрелка
   className?: string;
+  onOpen?: () => void; // вызывается при открытии (например, отметить уведомления прочитанными)
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -75,7 +78,7 @@ export function Menu({
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         aria-label={children ? label : undefined}
-        onClick={() => setOpen(!open)}
+        onClick={() => { if (!open) onOpen?.(); setOpen(!open); }}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" && !open) {
             e.preventDefault();
@@ -97,7 +100,7 @@ export function Menu({
           id={menuId}
           role="menu"
           aria-label={label}
-          className={`absolute top-full z-40 mt-1 max-h-[70vh] w-max min-w-56 max-w-[min(28rem,calc(100vw-2rem))] overflow-y-auto rounded-md border border-line bg-panel py-1 shadow-lg ${align === "end" ? "right-0" : "left-0"}`}
+          className={`absolute top-full z-40 mt-1 max-h-[70vh] w-max min-w-56 max-w-[min(28rem,calc(100vw-2rem))] overflow-y-auto rounded-[var(--radius-control)] border border-line bg-panel py-1 shadow-[var(--shadow-pop)] ${align === "end" ? "right-0" : "left-0"}`}
         >
           {sections.map((s, i) => (
             <div key={i} role="group" aria-label={s.title} className={i > 0 ? "mt-1 border-t border-line pt-1" : undefined}>
@@ -110,14 +113,14 @@ export function Menu({
                   role={it.checked === undefined ? "menuitem" : "menuitemradio"}
                   aria-checked={it.checked}
                   disabled={it.disabled}
-                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm whitespace-nowrap text-ink outline-none hover:bg-sunken focus:bg-sunken disabled:cursor-not-allowed disabled:opacity-45"
+                  className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm whitespace-nowrap outline-none ${it.danger ? "text-bad" : "text-ink"} hover:bg-sunken focus:bg-sunken disabled:cursor-not-allowed disabled:opacity-45`}
                   onClick={() => {
                     close(true);
                     it.onSelect();
                   }}
                 >
                   {it.checked !== undefined && (
-                    <span className="w-3 text-accent" aria-hidden>
+                    <span className="w-3 text-accent-ink" aria-hidden>
                       {it.checked ? "✓" : ""}
                     </span>
                   )}

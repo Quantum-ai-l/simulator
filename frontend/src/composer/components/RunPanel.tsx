@@ -3,7 +3,7 @@
 // а панель справа оставалась панелью настроек.
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { create } from "zustand";
 import { ApiError, api } from "../../api/client";
@@ -13,6 +13,7 @@ import type { Job, NoiseSpec } from "../../api/types";
 import type { Problem } from "../../i18n/problems";
 import { useProblemText } from "../../i18n/useProblemText";
 import { exprErrors, useComposer } from "../store";
+import { SpinqLogin, useSpinqCred } from "./SpinqLogin";
 
 const METHODS = ["statevector", "density_matrix", "matrix_product_state", "stabilizer"];
 const NOISE_METHODS = ["statevector", "density_matrix"];
@@ -45,7 +46,7 @@ interface RunSettings {
   set: (patch: Partial<Omit<RunSettings, "set">>) => void;
 }
 
-export const useRunSettings = create<RunSettings>((set) => ({
+const useRunSettings = create<RunSettings>((set) => ({
   backendId: "auto",
   method: "statevector",
   shots: 1024,
@@ -65,9 +66,28 @@ function useEffective() {
   const backend = backends?.find((b) => b.id === backendId);
   const methods = backend ? backend.methods : METHODS;
   const effectiveMethod = methods.includes(method) ? method : "statevector";
-  // Автовыбор всегда отправляет задачу на Qiskit Aer.
-  const noiseAvailable = (backendId === "auto" || !!backend?.supports_noise) && NOISE_METHODS.includes(effectiveMethod);
-  return { backends, methods, effectiveMethod, noiseAvailable };
+  // Автовыбор идёт на QazSim или Aer GPU — оба поддерживают шум.
+  const noiseSupported = backendId === "auto" || !!backend?.supports_noise;
+  const noiseAvailable = noiseSupported && NOISE_METHODS.includes(effectiveMethod);
+  return { backends, methods, effectiveMethod, noiseAvailable, noiseSupported };
+}
+
+/** Почему схему нельзя запустить на выбранном бэкенде (пустой список — можно). */
+function useRunBlockers(): string[] {
+  const { t } = useTranslation();
+  const ir = useComposer((s) => s.ir);
+  const { backendId } = useRunSettings();
+  const { data: backends } = useBackends();
+  const { data: cred, isSuccess: credLoaded } = useSpinqCred();
+  const b = backends?.find((x) => x.id === backendId);
+  if (!b) return [];
+  const out: string[] = [];
+  const qubits = ir.qregs.reduce((n, r) => n + r.size, 0);
+  if (qubits > b.n_qubits) out.push(t("composer.run.blockQubits", { name: b.display_name, max: b.n_qubits, n: qubits }));
+  if (b.status === "offline" || b.status === "disabled") out.push(t("composer.run.blockOffline", { name: b.display_name }));
+  if (b.kind === "local_hw" && credLoaded && !cred) out.push(t("composer.run.blockLogin", { name: b.display_name }));
+  if (b.kind === "local_hw" && cred && !cred.activated) out.push(t("composer.run.blockPending"));
+  return out;
 }
 
 /** Кнопка «Запустить» для верхней панели редактора. */
@@ -79,6 +99,7 @@ export function RunButton({ onJob }: { onJob: (id: string) => void }) {
   const st = useRunSettings();
   const { effectiveMethod, noiseAvailable } = useEffective();
   const hasExprErrors = useMemo(() => exprErrors(ir).size > 0, [ir]);
+  const blockers = useRunBlockers();
 
   const run = async () => {
     st.set({ busy: true, error: null });
@@ -113,7 +134,7 @@ export function RunButton({ onJob }: { onJob: (id: string) => void }) {
   };
 
   return (
-    <button className="btn-primary min-w-32 justify-center" disabled={st.busy || hasExprErrors || ir.ops.length === 0} onClick={run} title={hasExprErrors ? t("composer.run.fixErrors") : undefined}>
+    <button className="btn-primary min-w-32 justify-center" disabled={st.busy || hasExprErrors || ir.ops.length === 0 || blockers.length > 0} onClick={run} title={blockers[0] ?? (hasExprErrors ? t("composer.run.fixErrors") : undefined)}>
       <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden>
         <path d="M2.5 1.5v9l8-4.5z" fill="currentColor" />
       </svg>
@@ -122,14 +143,25 @@ export function RunButton({ onJob }: { onJob: (id: string) => void }) {
   );
 }
 
+// Цветная точка у реальных приборов: сразу видно, свободен ли прибор.
+const STATUS_DOT: Record<string, string> = { online: "🟢", busy: "🟡", calibrating: "🟡", offline: "⚪", disabled: "⚪" };
+
 /** Панель настроек запуска справа от сетки. */
 export function RunPanel() {
   const { t, i18n } = useTranslation();
   const ir = useComposer((s) => s.ir);
   const st = useRunSettings();
-  const { backends, methods, noiseAvailable } = useEffective();
+  const { backends, methods, noiseAvailable, noiseSupported } = useEffective();
+  useEffect(() => {
+    if (!noiseSupported && st.noiseMode !== "off") st.set({ noiseMode: "off" });
+  }, [noiseSupported, st.noiseMode]);
+  const selected = backends?.find((b) => b.id === st.backendId);
+  // Приборы SpinQ входят в общий пункт; конкретный прибор выбирается вторым списком.
+  const pool = backends?.find((b) => b.id === (selected?.pool ?? selected?.id) && b.members?.length);
+  const poolDevices = backends?.filter((b) => b.pool && b.pool === pool?.id) ?? [];
   const hasExprErrors = useMemo(() => exprErrors(ir).size > 0, [ir]);
   const pt = useProblemText();
+  const blockers = useRunBlockers();
   // раскрыто сразу, если пользователь уже менял эти настройки
   const [advanced, setAdvanced] = useState(() => st.level !== "" || st.seed !== "");
 
@@ -142,16 +174,59 @@ export function RunPanel() {
       <div className="space-y-3 p-3 text-sm">
         <label className="block">
           <span className="field-label">{t("composer.run.backend")}</span>
-          <select className="input mt-1 w-full" value={st.backendId} onChange={(e) => st.set({ backendId: e.target.value })}>
+          <select className="input mt-1 w-full" value={pool?.id ?? st.backendId} onChange={(e) => st.set({ backendId: e.target.value })}>
             <option value="auto">{t("composer.run.auto")}</option>
-            {backends?.map((b) => (
-              <option key={b.id} value={b.id} disabled={!b.allowed || b.status === "offline" || b.status === "disabled"}>
-                {b.display_name} · {b.n_qubits} q · {t(`backends.status.${b.status}`)}
-                {b.queue_length ? ` · ${t("backends.inQueue", { n: b.queue_length })}` : ""}
-              </option>
-            ))}
+            {(["simulator", "local_hw", "remote_qpu"] as const).map((kind) => {
+              const group = backends?.filter((b) => b.kind === kind && !b.pool) ?? [];
+              if (group.length === 0) return null;
+              return (
+                <optgroup key={kind} label={t(`backends.group.${kind}`)}>
+                  {group.map((b) => (
+                    <option key={b.id} value={b.id} disabled={!b.allowed || b.status === "offline" || b.status === "disabled"}>
+                      {b.kind === "local_hw" ? `${STATUS_DOT[b.status] ?? ""} ` : ""}
+                      {b.display_name}, {b.n_qubits} q ·{" "}
+                      {b.members ? t("backends.freeOf", { n: b.devices_free ?? 0, total: b.devices_total ?? 0 }) : t(`backends.status.${b.status}`)}
+                      {b.queue_length ? `, ${t("backends.inQueue", { n: b.queue_length })}` : ""}
+                    </option>
+                  ))}
+                </optgroup>
+              );
+            })}
           </select>
         </label>
+        {pool && (
+          <label className="block">
+            <span className="field-label">{t("composer.run.device")}</span>
+            <select className="input mt-1 w-full" value={st.backendId} onChange={(e) => st.set({ backendId: e.target.value })}>
+              <option value={pool.id}>{t("composer.run.anyDevice")}</option>
+              {poolDevices.map((b) => (
+                <option key={b.id} value={b.id} disabled={b.status === "offline" || b.status === "disabled"}>
+                  {STATUS_DOT[b.status] ?? ""} {b.display_name}, {t(`backends.status.${b.status}`)}
+                  {b.queue_length ? `, ${t("backends.inQueue", { n: b.queue_length })}` : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {blockers.length > 0 && (
+          <div role="alert" className="rounded-[var(--radius-control)] border border-amber-400/60 bg-amber-50 p-2 text-xs text-amber-900">
+            {blockers.map((m) => (
+              <p key={m}>⚠ {m}</p>
+            ))}
+          </div>
+        )}
+        {selected?.kind === "local_hw" && <SpinqLogin />}
+        {!noiseSupported && (
+          <div className="space-y-1">
+            <label className="block">
+              <span className="field-label">{t("composer.run.noise")}</span>
+              <select className="input mt-1 w-full" aria-label={t("composer.run.noise")} value="off" disabled>
+                <option value="off">{t("composer.run.noiseModes.off")}</option>
+              </select>
+            </label>
+            <p className="text-xs text-muted">{t("composer.run.noiseUnsupported")}</p>
+          </div>
+        )}
         {noiseAvailable && (
           <div className="space-y-1">
             <label className="block">
@@ -239,7 +314,7 @@ export function RunPanel() {
           </div>
         </details>
         {hasExprErrors && <p className="text-xs text-bad">{t("composer.run.fixErrors")}</p>}
-        {st.error && <p className="rounded bg-bad-soft p-2 text-xs text-bad">{pt(st.error)}</p>}
+        {st.error && <p className="rounded-[var(--radius-control)] bg-bad-soft p-2 text-xs text-bad">{pt(st.error)}</p>}
       </div>
     </section>
   );

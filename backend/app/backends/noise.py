@@ -43,3 +43,22 @@ def build_noise_model(spec: dict) -> NoiseModel:
         p = spec["readout"]
         model.add_all_qubit_readout_error(ReadoutError([[1 - p, p], [p, 1 - p]]))
     return model
+
+
+# На QazSim шум идёт через матрицу плотности (память 4^n) — ширина схемы ограничена.
+QAZSIM_NOISE_MAX_QUBITS = 12
+
+
+def build_qazsim_noise_model(spec: dict):
+    """Та же модель, что для Aer (p1 на U, p2 на CX, readout), но на qazsim.NoiseModel."""
+    import qazsim
+
+    model = qazsim.NoiseModel(basis_gates=NOISE_BASIS)
+    if spec["p1"]:
+        model.add_all_qubit_quantum_error(qazsim.depolarizing_error(spec["p1"], 1), ["u"])
+    if spec["p2"]:
+        model.add_all_qubit_quantum_error(qazsim.depolarizing_error(spec["p2"], 2), ["cx"])
+    if spec["readout"]:
+        p = spec["readout"]
+        model.add_all_qubit_readout_error(qazsim.ReadoutError([[1 - p, p], [p, 1 - p]]))
+    return model

@@ -8,8 +8,8 @@
 
 import type { Problem } from "../i18n/problems";
 import { CodedError, toProblem } from "./errors";
-export const CONSTANTS: Record<string, number> = { pi: Math.PI, e: Math.E };
-export const FUNCTIONS: Record<string, (x: number) => number> = {
+const CONSTANTS: Record<string, number> = { pi: Math.PI, e: Math.E };
+const FUNCTIONS: Record<string, (x: number) => number> = {
   sin: Math.sin,
   cos: Math.cos,
   tan: Math.tan,
@@ -19,7 +19,7 @@ export const FUNCTIONS: Record<string, (x: number) => number> = {
 };
 export const RESERVED = new Set([...Object.keys(CONSTANTS), ...Object.keys(FUNCTIONS)]);
 export const IDENT_RE = /^[A-Za-z_][A-Za-z0-9_]{0,31}$/;
-export const MAX_EXPR_LEN = 200;
+const MAX_EXPR_LEN = 200;
 
 type Token =
   | { kind: "num"; text: string; pos: number }
@@ -28,7 +28,7 @@ type Token =
 
 export class ExprError extends CodedError {}
 
-export function tokenize(src: string): Token[] {
+function tokenize(src: string): Token[] {
   const tokens: Token[] = [];
   let i = 0;
   while (i < src.length) {
@@ -229,9 +229,4 @@ export function renameIdentifiers(src: string, mapping: Record<string, string>):
     }
   }
   return out + src.slice(last);
-}
-
-/** Переводит выражение в синтаксис целевого языка, заменяя имена констант и функций. */
-export function translateExpr(src: string, names: Record<string, string>): string {
-  return renameIdentifiers(src, names);
 }

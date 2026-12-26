@@ -10,9 +10,10 @@ os.environ.update(
     QP_SPINQ_ENABLED="true",
     QP_SPINQ_DEVICES="spinq_1",
     QP_AGENT_TOKEN="test-agent-token",
-    QP_CPU_MEMORY_GB="16",
     # тесты не зависят от backend/.env и запущенной Ollama
     QP_ASSISTANT_PROVIDER="offline",
+    QP_CALIBRATION_ENABLED="false",
+    QP_AUTH_RATE_PER_MIN="1000000",
 )
 # GPU-тесты (tests/test_gpu.py) — только на машине с NVIDIA и GPU-пакетами: QP_TEST_GPU=1 pytest
 if os.environ.get("QP_TEST_GPU") == "1":
@@ -58,8 +59,8 @@ def _login(client: TestClient, role: str) -> TestClient:
 
 
 @pytest.fixture()
-def student(client):
-    return _login(client, "student")
+def member(client):
+    return _login(client, "researcher")
 
 
 @pytest.fixture()
@@ -75,3 +76,12 @@ def wait_job(client: TestClient, job_id: str, timeout: float = 60) -> dict:
             return job
         time.sleep(0.1)
     raise AssertionError(f"job {job_id} не завершилась: {job['status']}")
+
+
+@pytest.fixture(autouse=True)
+def _reset_auth_limiter():
+    """Лимитер входа держит состояние в памяти процесса — между тестами его сбрасываем."""
+    from app.middleware import auth_limiter
+
+    auth_limiter.reset()
+    yield

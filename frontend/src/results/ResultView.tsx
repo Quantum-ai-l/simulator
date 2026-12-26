@@ -4,7 +4,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useJob } from "../api/hooks";
-import type { Job } from "../api/types";
+import { TERMINAL, type Job } from "../api/types";
+import { CancelJobButton } from "./CancelJobButton";
 import { useProblemText } from "../i18n/useProblemText";
 import { BlochSpheres } from "./BlochSpheres";
 import { QSphere } from "./QSphere";
@@ -65,11 +66,11 @@ function downloadText(name: string, text: string) {
   URL.revokeObjectURL(url);
 }
 
-export function StatusChip({ status }: { status: Job["status"] }) {
+function StatusChip({ status }: { status: Job["status"] }) {
   const { t } = useTranslation();
   const tone =
-    status === "COMPLETED" ? "bg-ok/15 text-ok" : ["FAILED", "REJECTED", "TIMEOUT"].includes(status) ? "bg-bad/15 text-bad" : status === "CANCELLED" ? "bg-sunken text-muted" : "bg-accent-soft text-accent";
-  return <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${tone}`}>{t(`jobs.status.${status}`)}</span>;
+    status === "COMPLETED" ? "bg-ok/15 text-ok" : ["FAILED", "REJECTED", "TIMEOUT"].includes(status) ? "bg-bad/15 text-bad" : status === "CANCELLED" ? "bg-sunken text-muted" : "bg-accent-soft text-accent-ink";
+  return <span className={`rounded-[var(--radius-control)] px-1.5 py-0.5 text-xs font-medium ${tone}`}>{t(`jobs.status.${status}`)}</span>;
 }
 
 function Histogram({ counts, title, compare, csvName, bare }: { counts: Record<string, number>; title?: string; compare?: Record<string, number>; csvName: string; bare?: boolean }) {
@@ -101,19 +102,19 @@ function Histogram({ counts, title, compare, csvName, bare }: { counts: Record<s
           {compare && (
             <span className="flex items-center gap-3 text-muted" data-testid="compare-legend">
               <span className="flex items-center gap-1">
-                <span className="inline-block h-2.5 w-2.5 rounded-sm bg-accent" />
+                <span className="inline-block h-2.5 w-2.5 rounded-[var(--radius-control)] bg-accent" />
                 {t("results.legendDevice")}
               </span>
               <span className="flex items-center gap-1">
-                <span className="inline-block h-2.5 w-2.5 rounded-sm bg-wire" />
+                <span className="inline-block h-2.5 w-2.5 rounded-[var(--radius-control)] bg-wire" />
                 {t("results.legendIdeal")}
               </span>
             </span>
           )}
-          <button className="text-accent hover:underline" onClick={() => setByProb(!byProb)}>
+          <button className="text-accent-ink hover:underline" onClick={() => setByProb(!byProb)}>
             {byProb ? t("results.sortByState") : t("results.sortByProb")}
           </button>
-          <button className="text-accent hover:underline" onClick={() => downloadText(csvName, countsCsv(counts, compare))}>
+          <button className="text-accent-ink hover:underline" onClick={() => downloadText(csvName, countsCsv(counts, compare))}>
             {t("results.downloadCsv")}
           </button>
         </div>
@@ -185,12 +186,12 @@ function Comparison({ device, ideal }: { device: Record<string, number>; ideal: 
   return (
     <div className="space-y-2">
       <div className="grid gap-2 sm:grid-cols-2">
-        <div className="rounded-md border border-line p-2" data-testid="fidelity-tile">
+        <div className="rounded-[var(--radius-control)] border border-line p-2" data-testid="fidelity-tile">
           <div className="text-xs text-muted">{t("results.fidelityTile")}</div>
           <div className="text-xl font-semibold">{pct(fidelity)} %</div>
           <div className="text-xs text-muted">{t("results.fidelityHint")}</div>
         </div>
-        <div className="rounded-md border border-line p-2">
+        <div className="rounded-[var(--radius-control)] border border-line p-2">
           <div className="text-xs text-muted">{t("results.tvdTile")}</div>
           <div className="text-xl font-semibold">{pct(tvd)} %</div>
           <div className="text-xs text-muted">{t("results.tvdHint")}</div>
@@ -418,7 +419,8 @@ function ResultPanels({ job }: { job: Job }) {
   );
 }
 
-export function ResultView({ jobId }: { jobId: string }) {
+/** compact — без строки статуса (её показывает шапка страницы задачи). */
+export function ResultView({ jobId, compact = false }: { jobId: string; compact?: boolean }) {
   const { t, i18n } = useTranslation();
   const pt = useProblemText();
   const { data: job } = useJob(jobId);
@@ -432,24 +434,31 @@ export function ResultView({ jobId }: { jobId: string }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2 text-sm">
+        {!compact && (<>
         <StatusChip status={job.status} />
-        <span className="font-mono text-xs text-muted">{job.backend_id}</span>
+        <span className="font-mono text-xs text-muted">{job.backend_id}{job.device_id && job.device_id !== job.backend_id ? ` (${job.device_id})` : ""}</span>
         <span className="text-xs text-muted">
-          {job.shots} shots · {job.n_qubits} q{job.runtime_ms !== null ? ` · ${(job.runtime_ms / 1000).toFixed(2)} s` : ""}
+          {t("results.shotsN", { n: job.shots })}, {job.n_qubits} q{job.runtime_ms !== null ? `, ${(job.runtime_ms / 1000).toFixed(2)} s` : ""}
         </span>
+        </>)}
         {noise && (
-          <span className="rounded bg-warn/10 px-1.5 py-0.5 text-xs text-warn" data-testid="noise-badge">
+          <span className="rounded-[var(--radius-control)] bg-warn/10 px-1.5 py-0.5 text-xs text-warn" data-testid="noise-badge">
             {t("results.noise", { p1: pct(noise.p1), p2: pct(noise.p2), readout: pct(noise.readout) })}
+          </span>
+        )}
+        {!TERMINAL.includes(job.status) && (
+          <span className="ml-auto">
+            <CancelJobButton jobId={job.id} />
           </span>
         )}
       </div>
       {job.error_code && (
-        <p className="rounded-md bg-bad-soft p-2 text-sm text-bad">
+        <p className="rounded-[var(--radius-control)] bg-bad-soft p-2 text-sm text-bad">
           {pt({ code: job.error_code, message: job.error_message, params: job.error_params })}
         </p>
       )}
       {job.warnings.map((w, i) => (
-        <p key={i} className="rounded-md bg-warn/10 p-2 text-sm text-warn">
+        <p key={i} className="rounded-[var(--radius-control)] bg-warn/10 p-2 text-sm text-warn">
           {pt(w)}
         </p>
       ))}
@@ -473,9 +482,9 @@ export function ResultView({ jobId }: { jobId: string }) {
         </details>
       )}
       {job.result && (
-        <p className="font-mono text-[11px] text-muted">
-          seed_transpiler={job.options.seed_transpiler} · seed_simulator={job.options.seed_simulator}
-          {meta.method ? ` · method=${String(meta.method)}` : ""}
+        <p className="font-mono text-xs text-muted">
+          seed_transpiler={job.options.seed_transpiler}, seed_simulator={job.options.seed_simulator}
+          {meta.method ? `, method=${String(meta.method)}` : ""}
         </p>
       )}
     </div>

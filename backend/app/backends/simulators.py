@@ -19,7 +19,6 @@ from .noise import NOISE_METHODS, NOISE_SLOW_QUBITS, build_noise_model
 
 DENSITY_MATRIX_MAX_QUBITS = 14  # 4^n × 16 байт: 14 кубитов = 4 ГБ (ТЗ §3.1)
 MPS_MAX_QUBITS = 64
-STABILIZER_MAX_QUBITS = 64
 
 # Доля памяти устройства, которую разрешено занять вектором состояния.
 # 0.9 для GPU даёт на RTX 4060 Ti (16 ГБ) 29 кубитов: 30 кубитов — это 16 ГиБ, вся память карты.

@@ -5,7 +5,7 @@ import { renameIdentifiers } from "./expr";
 import { GATE_BY_NAME } from "./gates";
 import type { CircuitIR, Op } from "./ir";
 
-export function orderedOps(ir: CircuitIR): Op[] {
+function orderedOps(ir: CircuitIR): Op[] {
   return ir.ops.map((op, i) => ({ op, i })).sort((a, b) => a.op.column - b.op.column || a.i - b.i).map((x) => x.op);
 }
 

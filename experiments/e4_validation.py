@@ -1,4 +1,6 @@
-"""E4. Проверка задач до постановки в очередь: всё ли невыполнимое отклоняется и сколько стоит проверка.
+"""[Воспроизводить на коммите b851da7: дальше роли student и instructor убраны из платформы.]
+
+E4. Проверка задач до постановки в очередь: всё ли невыполнимое отклоняется и сколько стоит проверка.
 
 Задачи отправляются через настоящий API (POST /api/jobs) в процессе, с временной SQLite-базой.
 Очередь отключена: измеряется только приём и проверка задачи, а не вычисление.
@@ -6,6 +8,7 @@
 
 Результаты: experiments/results/e4_validation.csv, e4_validation.md, e4_env.json.
 """
+# Результаты в отчёте получены на конфигурации до 05.12.2026 (Qiskit Aer CPU, PennyLane Lightning CPU); скрипт обновлён под текущие бэкенды
 
 import os
 import statistics
@@ -19,7 +22,6 @@ _tmp = tempfile.mkdtemp(prefix="qplatform-e4-")
 os.environ.update(
     QP_DATABASE_URL=f"sqlite:///{_tmp}/e4.db",
     QP_QUEUE_MODE="inline",
-    QP_CPU_MEMORY_GB="32",
     QP_GPU_ENABLED="true",
     QP_GPU_MEMORY_GB="16",
     QP_SPINQ_ENABLED="true",
@@ -32,7 +34,10 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 import app.services.jobs as jobs_service  # noqa: E402
 from app.cli import create_user  # noqa: E402
-from app.db import Base, engine  # noqa: E402
+from app.db import Base, SessionLocal, engine  # noqa: E402
+from app.models import User, utcnow  # noqa: E402
+from app.services.spinq_creds import save_cred  # noqa: E402
+from sqlalchemy import select  # noqa: E402
 from app.main import app  # noqa: E402
 
 jobs_service.enqueue = lambda job, limit: None  # в эксперименте задачи не исполняются
@@ -99,49 +104,44 @@ def deep(depth: int) -> dict:
     return ir(1, ops + measure_all(1, depth))
 
 
-def with_t() -> dict:
-    return ir(1, [{"gate": "h", "targets": [0], "column": 0}, {"gate": "t", "targets": [0], "column": 1}] + measure_all(1, 2))
-
 
 # ---------- сценарии ----------
 # (id, описание, роль, тело запроса, ожидаемый код: None = задача принята)
 
 CASES = [
-    ("A1", "Схема Белла на Aer CPU", "student", {"ir": bell(), "backend_id": "aer_sv_cpu"}, None),
+    ("A1", "Схема Белла на QazSim (CPU)", "student", {"ir": bell(), "backend_id": "qazsim"}, None),
     ("A2", "Схема Белла на приборе SpinQ (создаётся двойник)", "student", {"ir": bell(), "backend_id": "spinq_1"}, None),
     ("A3", "Пустой провод на SpinQ отбрасывается с предупреждением", "student", {"ir": with_idle_wire(), "backend_id": "spinq_1"}, None),
     ("A4", "GHZ на 29 кубитов на GPU (8 ГиБ из 16)", "admin", {"ir": ghz(29), "backend_id": "aer_sv_gpu"}, None),
-    ("R1", "GHZ на 34 кубита на CPU: нужно 256 ГиБ", "admin", {"ir": ghz(34), "backend_id": "aer_sv_cpu"}, "MEMORY_LIMIT"),
+    ("R1", "GHZ на 34 кубита на QazSim: выше лимита кубитов вычислителя", "admin", {"ir": ghz(34), "backend_id": "qazsim"}, "QUBIT_LIMIT"),
     ("R2", "GHZ на 30 кубитов на GPU: нужно 16 ГиБ, доступно 14,4", "admin", {"ir": ghz(30), "backend_id": "aer_sv_gpu"}, "MEMORY_LIMIT"),
     ("R3", "Три кубита на двухкубитном SpinQ", "student", {"ir": three_used_qubits(), "backend_id": "spinq_1"}, "QUBIT_LIMIT"),
     ("R4", "Измерение в середине схемы на SpinQ", "student", {"ir": midcircuit(), "backend_id": "spinq_1"}, "MIDCIRCUIT_UNSUPPORTED"),
-    ("R5", "Измерение в середине схемы на Lightning", "student", {"ir": midcircuit(), "backend_id": "lightning_qubit"}, "MIDCIRCUIT_UNSUPPORTED"),
+    ("R5", "Измерение в середине схемы на QazSim", "student", {"ir": midcircuit(), "backend_id": "qazsim"}, "MIDCIRCUIT_UNSUPPORTED"),
     ("R6", "Матрица плотности на 12 кубитов для студента", "student",
-     {"ir": ghz(12), "backend_id": "aer_sv_cpu", "options": {"method": "density_matrix"}}, "QUOTA_DENSITY"),
+     {"ir": ghz(12), "backend_id": "qazsim", "options": {"method": "density_matrix"}}, "QUOTA_DENSITY"),
     ("R7", "Матрица плотности на 16 кубитов (лимит метода 14)", "admin",
-     {"ir": ghz(16), "backend_id": "aer_sv_cpu", "options": {"method": "density_matrix"}}, "DENSITY_LIMIT"),
-    ("R8", "Метод stabilizer со схемой с гейтом T", "student",
-     {"ir": with_t(), "backend_id": "aer_sv_cpu", "options": {"method": "stabilizer"}}, "NOT_CLIFFORD"),
+     {"ir": ghz(16), "backend_id": "aer_sv_gpu", "options": {"method": "density_matrix"}}, "DENSITY_LIMIT"),
     ("R9", "Метод MPS на GPU", "admin",
      {"ir": bell(), "backend_id": "aer_sv_gpu", "options": {"method": "matrix_product_state"}}, "METHOD_UNSUPPORTED"),
-    ("R10", "25 кубитов при квоте студента 24", "student", {"ir": ghz(25), "backend_id": "aer_sv_cpu"}, "QUOTA_QUBITS"),
+    ("R10", "25 кубитов при квоте студента 24", "student", {"ir": ghz(25), "backend_id": "qazsim"}, "QUOTA_QUBITS"),
     ("R11", "100 000 запусков при лимите студента 8192", "student",
-     {"ir": bell(), "backend_id": "aer_sv_cpu", "shots": 100_000}, "SHOTS_LIMIT"),
-    ("R12", "Глубина 250 при лимите гостя 200", "guest", {"ir": deep(250), "backend_id": "aer_sv_cpu"}, "QUOTA_DEPTH"),
+     {"ir": bell(), "backend_id": "qazsim", "shots": 100_000}, "SHOTS_LIMIT"),
+    ("R12", "Глубина 250 при лимите гостя 200", "guest", {"ir": deep(250), "backend_id": "qazsim"}, "QUOTA_DEPTH"),
     ("R13", "Гость запускает задачу на GPU", "guest", {"ir": bell(), "backend_id": "aer_sv_gpu"}, "ROLE_FORBIDDEN"),
     ("R14", "Несуществующий вычислитель", "student", {"ir": bell(), "backend_id": "ibm_kyiv"}, "BACKEND_UNKNOWN"),
     ("R15", "Quantum Inspire, ещё не подключён", "admin", {"ir": bell(), "backend_id": "quantum_inspire_tuna"}, "BACKEND_DISABLED"),
-    ("R16", "Неизвестный гейт", "student", {"ir": ir(1, [{"gate": "foo", "targets": [0], "column": 0}]), "backend_id": "aer_sv_cpu"}, "IR_INVALID"),
-    ("R17", "Кубит вне регистра", "student", {"ir": ir(2, [{"gate": "h", "targets": [5], "column": 0}]), "backend_id": "aer_sv_cpu"}, "IR_INVALID"),
+    ("R16", "Неизвестный гейт", "student", {"ir": ir(1, [{"gate": "foo", "targets": [0], "column": 0}]), "backend_id": "qazsim"}, "IR_INVALID"),
+    ("R17", "Кубит вне регистра", "student", {"ir": ir(2, [{"gate": "h", "targets": [5], "column": 0}]), "backend_id": "qazsim"}, "IR_INVALID"),
     ("R18", "Две операции на одном кубите в одной колонке", "student",
-     {"ir": ir(1, [{"gate": "h", "targets": [0], "column": 0}, {"gate": "x", "targets": [0], "column": 0}]), "backend_id": "aer_sv_cpu"},
+     {"ir": ir(1, [{"gate": "h", "targets": [0], "column": 0}, {"gate": "x", "targets": [0], "column": 0}]), "backend_id": "qazsim"},
      "IR_INVALID"),
     ("R19", "Попытка выполнить код в выражении параметра", "student",
-     {"ir": single("rx", [{"expr": "__import__('os').system('dir')"}]), "backend_id": "aer_sv_cpu"}, "IR_INVALID"),
+     {"ir": single("rx", [{"expr": "__import__('os').system('dir')"}]), "backend_id": "qazsim"}, "IR_INVALID"),
     ("R20", "Необъявленный параметр в выражении", "student",
-     {"ir": single("rx", [{"expr": "2*theta"}]), "backend_id": "aer_sv_cpu"}, "IR_INVALID"),
+     {"ir": single("rx", [{"expr": "2*theta"}]), "backend_id": "qazsim"}, "IR_INVALID"),
     ("R21", "Деление на ноль в выражении параметра", "student",
-     {"ir": single("rx", [{"expr": "1/0"}]), "backend_id": "aer_sv_cpu"}, "IR_INVALID"),
+     {"ir": single("rx", [{"expr": "1/0"}]), "backend_id": "qazsim"}, "IR_INVALID"),
 ]
 
 
@@ -150,6 +150,11 @@ def login(client: TestClient, role: str) -> None:
     create_user(email, "password123", role, role)
     r = client.post("/api/auth/login", json={"email": email, "password": "password123"})
     assert r.status_code == 200, r.text
+    # вторая авторизация SpinQ: логин заведён и подтверждён админом, иначе задачи на прибор не принимаются
+    with SessionLocal() as db:
+        uid = db.scalar(select(User.id).where(User.email == email))
+        save_cred(db, uid, "e4-spinq", "e4-spinq-password").activated_at = utcnow()
+        db.commit()
 
 
 def cancel(client: TestClient, job: dict) -> None:

@@ -1,110 +1,151 @@
 @import "tailwindcss";
 
-/* Тема «лаборатория» по мотивам IBM Carbon: нейтральные серые, один синий акцент,
-   гейты окрашены по семействам. Тёмная тема — по системной настройке или переключателю в шапке
-   (data-theme на <html>, см. src/theme.ts). */
+/* Дизайн-токены кабинета в стиле сайта лаборатории: строгий, плоский, один приглушённый акцент (шалфей),
+   тёмная шапка. ВСЕ цвета, радиусы, тени и размеры каркаса — здесь. Тёмная тема — те же переменные ниже,
+   включается системной настройкой или меню аккаунта (data-theme на <html>, см. src/theme.ts). */
 @theme {
-  --color-bg: #f4f4f4;
+  --color-bg: #f3f4f6;
   --color-panel: #ffffff;
-  --color-sunken: #f2f4f8;
-  --color-line: #e0e0e0;
-  --color-ink: #161616;
-  --color-muted: #525252;
-  --color-accent: #0f62fe;
-  --color-accent-soft: #edf5ff;
-  --color-ok: #198038;
-  --color-warn: #8e5b00;
-  --color-bad: #da1e28;
-  --color-bad-soft: #fff1f1;
-  --color-wire: #8d8d8d;
-  --color-shell: #161616;
-  --color-shell-ink: #f4f4f4;
-  --color-on-accent: #ffffff;
-  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-sunken: #ebecf0;
+  --color-line: #d9dbe0;
+  --color-line-strong: #b9bcc3;
+  --color-ink: #111111;
+  --color-muted: #52555b; /* на белом 7:1, на сером фоне 6:1 — AA */
+  --color-accent: #7a937e; /* заливка главной кнопки и индикаторов; текст на нём — night */
+  --color-accent-hover: #93aa97;
+  --color-accent-ink: #4d6652; /* ссылки, активный пункт меню на белом: 6,3:1 */
+  --color-accent-soft: #e4ece6;
+  --color-ok: #2e7a4f;
+  --color-ok-soft: #e3f1e8;
+  --color-warn: #8a5a00;
+  --color-warn-soft: #fbf0d9;
+  --color-bad: #b42318;
+  --color-bad-soft: #fdecea;
+  --color-idle-soft: #eef0f2;
+  --color-wire: #8a8e96;
+  --color-night: #08090c;
+  --color-shell: #08090c;
+  --color-shell-ink: #f2f3f5;
+  --color-shell-muted: #9aa0ab;
+  --color-on-accent: #08090c;
+  --radius-card: 0px;
+  --radius-control: 2px;
+  --shadow-card: none;
+  --shadow-pop: 0 12px 32px -8px rgb(8 9 12 / 0.28), 0 2px 6px rgb(8 9 12 / 0.1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --text-display: 28px;
+  --text-title: 16px;
+  --sidebar-w: 240px;
+  --sidebar-rail: 64px;
+  --topbar-h: 56px;
+  --font-sans: "Geist Variable", "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 
 :root {
-  /* Семейства гейтов — насыщенные заливки с белой подписью, как в IBM Composer. */
-  --gate-pauli: #0043ce;
-  --gate-h: #da1e28;
-  --gate-phase: #0072c3; /* #1192e8 давал 3,3:1 с белым текстом, нужно 4,5:1 */
-  --gate-rot: #8a3ffc;
-  --gate-multi: #007d79;
-  --gate-util: #6f6f6f;
-  --gate-ink: #ffffff;
-  /* график активности в кабинете: проверено dataviz-валидатором (CVD, яркость, контраст) */
-  --chart-ok: #198038;
-  --chart-run: #0f62fe;
-  --chart-bad: #da1e28;
-  --role-trainable: #0f62fe;
-  --role-input: #198038;
-  --role-fixed: #6f6f6f;
+  /* Семейства гейтов — пастель сайта (sky, peach, chartreuse, lavender, mint) с тёмной подписью. */
+  --gate-pauli: #9ddcf2;
+  --gate-h: #f5ad6e;
+  --gate-phase: #d2eb8f;
+  --gate-rot: #eaa0f5;
+  --gate-multi: #cbddd1;
+  --gate-util: #e3e5e8;
+  --gate-ink: #111111;
+  /* график активности в кабинете */
+  --chart-ok: #2e7a4f;
+  --chart-run: #4d6652;
+  --chart-bad: #b42318;
+  --role-trainable: #4d6652;
+  --role-input: #2e7a4f;
+  --role-fixed: #8a8e96;
+  --brand-yellow: #f2dc6f; /* жёлтый сайта — только для фонов и меток */
+  /* серии графиков Usage Explorer: цвет закреплён за платформой (проверены на контраст ≥3:1 и ΔE ≥ 40) */
+  --series-1: #4d6652;
+  --series-2: #2f6f9f;
+  --series-3: #b4691f;
+  --series-4: #8a4a8f;
+  --series-other: #8a8e96;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-bg: #161616;
-    --color-panel: #262626;
-    --color-sunken: #1f1f1f;
-    --color-line: #393939;
-    --color-ink: #f4f4f4;
-    --color-muted: #b4b4b4;
-    --color-accent: #78a9ff;
-    --color-accent-soft: #0f2a5c;
-    --color-ok: #42be65;
-    --color-warn: #f1c21b;
-    --color-bad: #ff8389;
-    --color-bad-soft: #3d1a1d;
-    --color-wire: #8d8d8d;
-    --color-shell: #0b0b0b;
-    --color-on-accent: #0b0b0b;
-    --gate-pauli: #4589ff;
-    --gate-h: #fa4d56;
-    --gate-phase: #1192e8;
-    --gate-rot: #a56eff;
-    --gate-multi: #08bdba;
-    --gate-util: #8d8d8d;
-    --gate-ink: #0b0b0b;
-    --chart-ok: #24a148;
-    --chart-run: #4589ff;
-    --chart-bad: #fa4d56;
-    --role-trainable: #78a9ff;
-    --role-input: #42be65;
-    --role-fixed: #a8a8a8;
+    --color-bg: #08090c;
+    --color-panel: #111317;
+    --color-sunken: #171a1f;
+    --color-line: #2a2e35;
+    --color-line-strong: #454a54;
+    --color-ink: #e8e9ec;
+    --color-muted: #9aa0ab;
+    --color-accent: #93aa97;
+    --color-accent-hover: #a9c2ad;
+    --color-accent-ink: #a9c2ad;
+    --color-accent-soft: #1d2a21;
+    --color-ok: #7cc48f;
+    --color-warn: #e8c46a;
+    --color-bad: #ff8a80;
+    --color-bad-soft: #3a1c1b;
+    --color-wire: #6b707a;
+    --color-night: #08090c;
+    --color-shell: #08090c;
+    --color-ok-soft: #12301d;
+    --color-warn-soft: #3a2c0c;
+    --color-idle-soft: #1f2228;
+    --color-on-accent: #08090c;
+    --gate-util: #b4b7be;
+    --chart-ok: #7cc48f;
+    --chart-run: #a9c2ad;
+    --chart-bad: #ff8a80;
+    --role-trainable: #a9c2ad;
+    --role-input: #7cc48f;
+    --role-fixed: #8a8e96;
+    --series-1: #a9c2ad;
+    --series-2: #7fb6dd;
+    --series-3: #e0a060;
+    --series-4: #cf93d3;
+    --series-other: #6b7280;
+    --shadow-pop: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --color-bg: #161616;
-  --color-panel: #262626;
-  --color-sunken: #1f1f1f;
-  --color-line: #393939;
-  --color-ink: #f4f4f4;
-  --color-muted: #b4b4b4;
-  --color-accent: #78a9ff;
-  --color-accent-soft: #0f2a5c;
-  --color-ok: #42be65;
-  --color-warn: #f1c21b;
-  --color-bad: #ff8389;
-  --color-bad-soft: #3d1a1d;
-  --color-wire: #8d8d8d;
-  --color-shell: #0b0b0b;
-  --color-on-accent: #0b0b0b;
-  --gate-pauli: #4589ff;
-  --gate-h: #fa4d56;
-  --gate-phase: #1192e8;
-  --gate-rot: #a56eff;
-  --gate-multi: #08bdba;
-  --gate-util: #8d8d8d;
-  --gate-ink: #0b0b0b;
-  --chart-ok: #24a148;
-  --chart-run: #4589ff;
-  --chart-bad: #fa4d56;
-  --role-trainable: #78a9ff;
-  --role-input: #42be65;
-  --role-fixed: #a8a8a8;
+  --color-bg: #08090c;
+  --color-panel: #111317;
+  --color-sunken: #171a1f;
+  --color-line: #2a2e35;
+  --color-line-strong: #454a54;
+  --color-ink: #e8e9ec;
+  --color-muted: #9aa0ab;
+  --color-accent: #93aa97;
+  --color-accent-hover: #a9c2ad;
+  --color-accent-ink: #a9c2ad;
+  --color-accent-soft: #1d2a21;
+  --color-ok: #7cc48f;
+  --color-warn: #e8c46a;
+  --color-bad: #ff8a80;
+  --color-bad-soft: #3a1c1b;
+  --color-wire: #6b707a;
+  --color-night: #08090c;
+  --color-shell: #08090c;
+  --color-ok-soft: #12301d;
+  --color-warn-soft: #3a2c0c;
+  --color-idle-soft: #1f2228;
+  --color-on-accent: #08090c;
+  --gate-util: #b4b7be;
+  --chart-ok: #7cc48f;
+  --chart-run: #a9c2ad;
+  --chart-bad: #ff8a80;
+  --role-trainable: #a9c2ad;
+  --role-input: #7cc48f;
+  --role-fixed: #8a8e96;
+  --series-1: #a9c2ad;
+  --series-2: #7fb6dd;
+  --series-3: #e0a060;
+  --series-4: #cf93d3;
+  --series-other: #6b7280;
+  --shadow-pop: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
   color-scheme: dark;
 }
 
@@ -113,36 +154,37 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 14px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
 .btn {
-  @apply inline-flex h-8 items-center gap-1.5 rounded border border-line bg-panel px-3 text-sm text-ink transition-colors hover:border-[color-mix(in_srgb,var(--color-ink)_30%,transparent)] hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-panel;
+  @apply inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] border border-line-strong bg-panel px-3 text-sm font-medium text-ink transition-colors hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-panel;
 }
 .btn-primary {
-  @apply inline-flex h-8 items-center gap-1.5 rounded bg-accent px-4 text-sm font-medium text-on-accent transition-colors hover:bg-[color-mix(in_srgb,var(--color-accent)_85%,black)] disabled:cursor-not-allowed disabled:opacity-45;
+  @apply inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] bg-accent px-4 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-45;
 }
 .btn-ghost {
-  @apply inline-flex h-8 items-center gap-1.5 rounded px-2 text-sm text-ink transition-colors hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent;
+  @apply inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] px-2 text-sm text-ink transition-colors hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent;
 }
 .input {
-  @apply h-8 rounded border border-line bg-panel px-2 text-sm text-ink outline-none transition-colors focus:border-accent focus:ring-1 focus:ring-accent;
+  @apply h-9 rounded-[var(--radius-control)] border border-line-strong bg-panel px-2.5 text-sm text-ink transition-colors focus:border-accent-ink;
 }
 textarea.input {
   @apply h-auto py-1.5;
 }
 .panel {
-  @apply rounded-md border border-line bg-panel;
+  @apply rounded-[var(--radius-card)] border border-line bg-panel;
 }
 .panel-title {
-  @apply flex items-center gap-2 border-b border-line px-3 py-2 text-sm font-semibold text-ink;
+  @apply flex items-center gap-2 border-b border-line px-4 py-3 text-base font-semibold text-ink;
 }
 .field-label {
-  @apply text-xs font-medium text-muted;
+  @apply text-xs font-semibold text-muted;
 }
 /* Группа кнопок панели инструментов: кнопки вплотную, общая рамка. */
 .btn-group {
-  @apply inline-flex max-w-full items-center overflow-x-auto rounded border border-line bg-panel;
+  @apply inline-flex max-w-full items-center overflow-x-auto rounded-[var(--radius-control)] border border-line-strong bg-panel;
 }
 .btn-group > * {
   @apply h-8 shrink-0 border-0 whitespace-nowrap border-r border-line bg-transparent px-2.5 text-sm text-ink hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent;
@@ -153,11 +195,8 @@ textarea.input {
 
 /* Видимый фокус для клавиатурной навигации по сетке. */
 .gate:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-accent-ink);
   outline-offset: 2px;
-}
-:focus-visible {
-  outline-color: var(--color-accent);
 }
 
 /* Курсор выполнения на сетке редактора (Grid.tsx): длина пути — переменная --sweep. */
@@ -209,3 +248,32 @@ textarea.input {
     transition: none;
   }
 }
+
+/* ---------- каркас кабинета ---------- */
+:focus-visible {
+  outline: 2px solid var(--color-accent-ink);
+  outline-offset: 2px;
+}
+
+/* Статьи руководств (Markdown → HTML) */
+.guide h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 1rem; }
+.guide h2 { font-size: 20px; font-weight: 600; margin: 2rem 0 0.75rem; scroll-margin-top: 5rem; }
+.guide h3 { font-size: 16px; font-weight: 600; margin: 1.5rem 0 0.5rem; scroll-margin-top: 5rem; }
+.guide p, .guide li { font-size: 15px; line-height: 1.65; max-width: 72ch; }
+.guide p { margin: 0 0 0.9rem; }
+.guide ul, .guide ol { margin: 0 0 1rem; padding-left: 1.4rem; }
+.guide ul { list-style: disc; }
+.guide ol { list-style: none; counter-reset: step; padding-left: 0; }
+.guide ol > li { counter-increment: step; position: relative; padding-left: 2.1rem; margin-bottom: 0.5rem; }
+.guide ol > li::before {
+  content: counter(step); position: absolute; left: 0; top: 0.1rem; width: 1.5rem; height: 1.5rem; border-radius: 2px;
+  background: var(--color-accent-soft); color: var(--color-accent-ink); font-size: 12px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+}
+.guide a { color: var(--color-accent-ink); text-decoration: underline; text-underline-offset: 2px; }
+.guide code { font-family: var(--font-mono); font-size: 0.88em; background: var(--color-sunken); padding: 0.1em 0.35em; border-radius: 2px; }
+.guide pre { background: var(--color-night); color: #e8e9ec; border-radius: var(--radius-control); padding: 1rem 1.1rem; overflow-x: auto; margin: 0 0 1rem; }
+.guide pre code { background: none; padding: 0; color: inherit; font-size: 13px; }
+.guide table { width: 100%; border-collapse: collapse; margin: 0 0 1rem; font-size: 14px; }
+.guide th, .guide td { border-bottom: 1px solid var(--color-line); padding: 0.5rem 0.6rem; text-align: left; }
+.guide th { font-weight: 600; color: var(--color-muted); font-size: 12px; }

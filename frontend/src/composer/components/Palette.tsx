@@ -28,7 +28,7 @@ function Item({ kind, name, label, color, readOnly }: { kind: Kind; name: string
       disabled={readOnly}
       title={t("composer.palette.itemHint")}
       onClick={() => arm(isArmed ? null : { kind, name })}
-      className={`flex h-9 items-center rounded text-xs font-semibold transition-transform hover:-translate-y-px hover:shadow-sm ${
+      className={`flex h-9 items-center rounded-[var(--radius-control)] text-xs font-semibold transition-transform hover:-translate-y-px ${
         kind === "template" ? "w-full justify-start border border-l-4 border-line bg-panel px-2 text-ink hover:bg-sunken" : "w-full justify-center text-(--gate-ink)"
       } ${isArmed ? "ring-2 ring-accent ring-offset-1 ring-offset-(--color-panel)" : ""}`}
       style={kind === "template" ? { borderLeftColor: color } : { background: color }}
@@ -60,14 +60,14 @@ export function Palette({ readOnly }: { readOnly: boolean }) {
       <div className="space-y-2 p-2">
         <input className="input w-full" placeholder={t("composer.palette.search")} value={query} onChange={(e) => setQuery(e.target.value)} />
         {!q && (
-          <div className="grid grid-cols-2 rounded bg-sunken p-0.5 text-sm" role="tablist">
+          <div className="grid grid-cols-2 rounded-[var(--radius-control)] bg-sunken p-0.5 text-sm" role="tablist">
             {(["gates", "templates"] as const).map((k) => (
               <button
                 key={k}
                 role="tab"
                 aria-selected={tab === k}
                 onClick={() => setTab(k)}
-                className={`rounded px-2 py-1 ${tab === k ? "bg-panel font-medium text-ink shadow-sm" : "text-muted hover:text-ink"}`}
+                className={`rounded-[var(--radius-control)] px-2 py-1 ${tab === k ? "bg-panel font-medium text-ink" : "text-muted hover:text-ink"}`}
               >
                 {t(`composer.palette.tab.${k}`)}
               </button>

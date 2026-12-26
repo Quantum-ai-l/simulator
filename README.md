@@ -29,7 +29,7 @@ deploy/             Docker Compose, Dockerfile'ы, GPU-кластер
 # бэкенд
 cd backend
 py -3.12 -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\pip install -r requirements-dev.txt
 .venv\Scripts\alembic upgrade head
 .venv\Scripts\python -m app.cli create-user --email you@example.com --role admin
 .venv\Scripts\uvicorn app.main:app --reload --port 8000

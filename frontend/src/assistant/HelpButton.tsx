@@ -13,7 +13,7 @@ export function HelpButton({ topic }: { topic: HelpTopic }) {
   return (
     <button
       type="button"
-      className="ml-auto flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-line text-[11px] font-semibold text-muted normal-case hover:border-accent hover:text-accent disabled:opacity-50"
+      className="ml-auto flex h-5 w-5 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-line text-xs font-semibold text-muted normal-case hover:border-accent hover:text-accent-ink disabled:opacity-50"
       title={question}
       aria-label={question}
       disabled={busy}

@@ -20,7 +20,7 @@ interface HistoryEntry {
   inverse: Patch[];
 }
 
-export interface ColumnRange {
+interface ColumnRange {
   from: number;
   to: number;
 }

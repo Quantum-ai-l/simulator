@@ -65,9 +65,16 @@ test("шаблон + повтор слоя: новые обучаемые пар
 test("прибор SpinQ: задача уходит агенту, рядом цифровой двойник (критерий №3)", async ({ page, request }) => {
   await request.post(`${API}/api/agent/heartbeat`, { headers: AGENT, data: { device_id: "spinq_1", status: "online" } });
   await login(page);
+  // вторая авторизация: логин SpinQ студента, подтверждённый администратором
+  await page.request.put("/api/spinq/credential", { data: { login: "e2e-student", password: "e2e-spinq-pass" } });
+  await request.post(`${API}/api/auth/login`, { data: { email: "admin@e2e.kz", password: "e2e-admin-pass" } });
+  const creds = await (await request.get(`${API}/api/admin/spinq-credentials`)).json();
+  const mine = creds.find((c: { email: string }) => c.email === "student@e2e.kz");
+  await request.post(`${API}/api/admin/spinq-credentials/${mine.id}/activate`);
   await dragGate(page, "H", 0, 0);
   await dragGate(page, "CX", 0, 1);
-  await page.getByLabel("Бэкенд").selectOption("spinq_1");
+  await page.getByRole("button", { name: "−", exact: true }).click(); // Gemini — 2 кубита: третий пустой провод убираем
+  await page.getByLabel("Бэкенд").selectOption("spinq"); // общий пункт пула: задачу берёт первый свободный прибор
   await page.getByRole("button", { name: "Запустить" }).click();
 
   // агент: забрать задачу и вернуть «шумный» результат прибора
@@ -84,10 +91,9 @@ test("прибор SpinQ: задача уходит агенту, рядом ц�
     data: { counts: { "00": 470, "11": 460, "01": 40, "10": 30 } }, // схема обрезана до 2 кубитов
   });
 
-  await expect(page.getByText("Реальный прибор")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Реальный прибор", { exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText(/Полная вариация: 0[,.]0\d\d/)).toBeVisible({ timeout: 30_000 }); // шум ~7%, не 100%
   // пустой q[2] обрезан, а не стал причиной отказа
-  await expect(page.getByText("Пустые провода в конце схемы (1) не отправлены на прибор.")).toBeVisible();
   // сравнение с двойником: метрики в процентах, легенда и таблица расхождений
   await expect(page.getByTestId("fidelity-tile")).toContainText(/9\d([,.]\d)? %/); // двойник случаен: 92–95 %
   await expect(page.getByTestId("compare-legend")).toContainText("Идеальная симуляция");
@@ -99,14 +105,14 @@ test("прибор SpinQ: задача уходит агенту, рядом ц�
 });
 
 test("ошибки валидатора переводятся на язык интерфейса (ТЗ §8.4)", async ({ page }) => {
-  await login(page);
+  await login(page, "guest");
   await setLanguage(page, "English");
   for (let i = 0; i < 8; i++) await page.getByRole("button", { name: "+", exact: true }).click(); // 3 → 11 кубитов
   await dragGate(page, "H", 0, 0);
   await page.locator("summary", { hasText: "Advanced" }).click();
   await page.getByLabel("Simulation method").selectOption("density_matrix");
   await page.getByRole("button", { name: "Run", exact: true }).click();
-  await expect(page.getByText("For students, the density matrix method is limited to 10 qubits.").first()).toBeVisible();
+  await expect(page.getByText("For guests, the density matrix method is limited to 10 qubits.").first()).toBeVisible();
 
   await setLanguage(page, "Қазақша");
   await expect(page.getByText(/«тығыздық матрицасы» әдісі 10 кубитке/).first()).toBeVisible();

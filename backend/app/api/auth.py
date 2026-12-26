@@ -39,7 +39,7 @@ def register(body: RegisterIn, response: Response, db: Session = Depends(get_db)
     email = body.email.lower()
     if db.scalar(select(User).where(User.email == email)):
         raise http_error(status.HTTP_409_CONFLICT, "EMAIL_TAKEN", "Пользователь с таким email уже есть")
-    user = User(email=email, password_hash=hash_password(body.password), full_name=body.full_name, role=Role.student)
+    user = User(email=email, password_hash=hash_password(body.password), full_name=body.full_name, role=Role.guest)
     db.add(user)
     db.flush()
     ensure_quota(db, user)

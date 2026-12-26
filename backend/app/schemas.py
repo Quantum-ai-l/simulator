@@ -106,7 +106,7 @@ class ChatIn(BaseModel):
 
 
 class UserPatch(BaseModel):
-    role: Literal["guest", "student", "researcher", "instructor", "admin"] | None = None
+    role: Literal["guest", "researcher", "admin"] | None = None
     is_active: bool | None = None
     quota: QuotaPatch | None = None
 

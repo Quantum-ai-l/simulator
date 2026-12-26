@@ -35,12 +35,37 @@ def pretty_number(v: float) -> str:
     return repr(round(v, 12)) if v != int(v) else str(int(v))
 
 
+_COMMENTS = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
+_INCLUDE = re.compile(r"\binclude\b\s*(?:\"([^\"]*)\")?")
+_ALLOWED_INCLUDES = {"qelib1.inc", "stdgates.inc"}
+_QREG = re.compile(r"\bqreg\s+\w+\s*\[\s*(\d+)\s*\]")
+_QUBIT_ARR = re.compile(r"\bqubit\s*\[\s*(\d+)\s*\]")
+_QUBIT_ONE = re.compile(r"\bqubit\s+[A-Za-z_]\w*")
+_CREG = re.compile(r"\b(?:creg\s+\w+|bit)\s*\[\s*(\d+)\s*\]")
+MAX_CLBITS = 1024
+
+
+def prescan(source: str) -> None:
+    """Проверки ДО qasm2/qasm3.loads: парсер сразу создаёт регистры (qreg q[10**9] съедает память)
+    и умеет читать файлы сервера через include."""
+    text = _COMMENTS.sub(" ", source)
+    for m in _INCLUDE.finditer(text):
+        if m.group(1) not in _ALLOWED_INCLUDES:
+            raise Problem("QASM_INCLUDE_FORBIDDEN", 'Разрешены только include "qelib1.inc" и "stdgates.inc".')
+    qubits = (sum(int(n) for n in _QREG.findall(text)) + sum(int(n) for n in _QUBIT_ARR.findall(text))
+              + len(_QUBIT_ONE.findall(text)))
+    if qubits > COMPOSER_MAX_QUBITS or sum(int(n) for n in _CREG.findall(text)) > MAX_CLBITS:
+        raise Problem("IMPORT_TOO_LARGE", "Схема слишком большая для редактора.", max_qubits=COMPOSER_MAX_QUBITS,
+                      max_ops=COMPOSER_MAX_OPS)
+
+
 def _parse(source: str) -> QuantumCircuit:
     m = re.search(r"OPENQASM\s+(\d)", source)
     if not m:
         raise Problem("IMPORT_NO_HEADER", "Нет заголовка OPENQASM 2.0 или OPENQASM 3.0.")
+    prescan(source)
     try:
-        return qasm2.loads(source) if m.group(1) == "2" else qasm3.loads(source)
+        return qasm2.loads(source, include_path=()) if m.group(1) == "2" else qasm3.loads(source)
     except Exception as exc:  # noqa: BLE001 — ошибки парсеров разнородны
         raise Problem("IMPORT_PARSE", f"Не удалось разобрать QASM: {exc}", detail=str(exc)) from exc
 

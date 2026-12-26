@@ -1,6 +1,6 @@
 // Палитра MVP (ТЗ §5.5). Синхронизировано с backend/app/ir/gates.py.
 
-export type GateKind = "unitary" | "measure" | "reset" | "barrier" | "init";
+type GateKind = "unitary" | "measure" | "reset" | "barrier" | "init";
 export type GateCategory = "single" | "rotation" | "two" | "three" | "utility";
 
 export interface GateSpec {
@@ -71,8 +71,6 @@ export const GATES: GateSpec[] = [
 export const GATE_BY_NAME: Record<string, GateSpec> = Object.fromEntries(GATES.map((s) => [s.name, s]));
 
 export const CATEGORY_ORDER: GateCategory[] = ["single", "rotation", "two", "three", "utility"];
-
-export const CLIFFORD = new Set(["i", "x", "y", "z", "h", "s", "sdg", "sx", "cx", "cy", "cz", "swap", "iswap"]);
 
 // Цвет по семейству — как в привычных редакторах: паули/клиффорд, фазовые, вращения, многокубитные.
 export function gateColor(name: string): string {

@@ -13,6 +13,7 @@
 
 Результаты: experiments/results/e1_performance.csv, e1_performance.md, e1_env.json.
 """
+# Результаты в отчёте получены на конфигурации до 05.12.2026 (Qiskit Aer CPU, PennyLane Lightning CPU); скрипт обновлён под текущие бэкенды
 
 import argparse
 import csv
@@ -138,8 +139,8 @@ def backends(gpu_gb: float) -> list:
     ]
     if gpu_gb:
         out += [
-            AerBackend("aer_sv_gpu", "Qiskit Aer · GPU", "GPU", gpu_gb * GB, "student"),
-            LightningBackend("lightning_gpu", "PennyLane Lightning · GPU", "GPU", gpu_gb * GB, "student"),
+            AerBackend("aer_sv_gpu", "Qiskit Aer · GPU", "GPU", gpu_gb * GB, "researcher"),
+            LightningBackend("lightning_gpu", "PennyLane Lightning · GPU", "GPU", gpu_gb * GB, "researcher"),
         ]
     return out
 

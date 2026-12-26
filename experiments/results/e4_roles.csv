@@ -1,0 +1,29 @@
+id,description,role,expected,http,code,ok,warnings,median_ms,p95_ms,message_ru
+A1,Схема Белла на QazSim (CPU),researcher,принята,201,принята,True,,15.2,40.9,
+A2,Схема Белла на приборе SpinQ (создаётся двойник),researcher,принята,201,принята,True,,16.1,17.2,
+A3,Пустой провод на SpinQ отбрасывается с предупреждением,researcher,принята,201,принята,True,IDLE_QUBITS_TRIMMED,16.0,18.0,
+A4,GHZ на 29 кубитов на GPU (8 ГиБ из 16),admin,принята,201,принята,True,,16.8,18.9,
+R1,GHZ на 34 кубита на QazSim: выше лимита кубитов вычислителя,admin,QUBIT_LIMIT,422,QUBIT_LIMIT,True,,17.0,19.1,"QazSim · CPU: максимум 24 кубитов, в схеме 34."
+R2,"GHZ на 30 кубитов на GPU: нужно 16 ГиБ, доступно 14,4",admin,MEMORY_LIMIT,422,MEMORY_LIMIT,True,,16.1,18.0,Схема на 30 кубитов требует 16 ГБ памяти. Доступно 14 ГБ на GPU. Попробуйте метод MPS или уменьшите число кубитов.
+R3,Три кубита на двухкубитном SpinQ,researcher,QUBIT_LIMIT,422,QUBIT_LIMIT,True,,14.3,15.2,SpinQ Gemini №1 — ЯМР-система на 2 кубита. Схема использует 3: уменьшите число кубитов или выберите симулятор.
+R4,Измерение в середине схемы на SpinQ,researcher,MIDCIRCUIT_UNSUPPORTED,422,MIDCIRCUIT_UNSUPPORTED,True,,15.3,16.0,ЯМР-прибор измеряет только в конце схемы — уберите reset и операции после измерения.
+R5,Измерение в середине схемы на QazSim,researcher,MIDCIRCUIT_UNSUPPORTED,422,MIDCIRCUIT_UNSUPPORTED,True,,15.0,17.9,"Измерения только в конце схемы, без reset."
+R7,Матрица плотности на 16 кубитов (лимит метода 14),admin,DENSITY_LIMIT,422,DENSITY_LIMIT,True,,16.5,18.3,Матрица плотности на 16 кубитов требует 64 ГБ. Лимит метода density_matrix — 14 кубитов.
+R9,Метод MPS на GPU,admin,METHOD_UNSUPPORTED,422,METHOD_UNSUPPORTED,True,,14.8,16.0,Метод «matrix_product_state» недоступен на Qiskit Aer · GPU.
+R12,Глубина 250 при лимите гостя 200,guest,QUOTA_DEPTH,422,QUOTA_DEPTH,True,,19.9,22.7,Глубина схемы 250 больше лимита 200.
+R13,Гость запускает задачу на GPU,guest,ROLE_FORBIDDEN,422,ROLE_FORBIDDEN,True,,12.9,14.5,Qiskit Aer · GPU недоступен для вашей роли.
+R14,Несуществующий вычислитель,researcher,BACKEND_UNKNOWN,422,BACKEND_UNKNOWN,True,,6.2,6.9,Бэкенд «ibm_kyiv» не найден.
+R15,"Quantum Inspire, ещё не подключён",admin,BACKEND_DISABLED,422,BACKEND_DISABLED,True,,13.6,14.3,Quantum Inspire (Tuna) сейчас недоступен.
+R16,Неизвестный гейт,researcher,IR_INVALID,422,IR_INVALID,True,,5.2,5.8,Ошибка в схеме: неизвестный гейт «foo»
+R17,Кубит вне регистра,researcher,IR_INVALID,422,IR_INVALID,True,,4.8,5.5,Ошибка в схеме: h: кубит q[5] вне регистра из 2 кубитов
+R18,Две операции на одном кубите в одной колонке,researcher,IR_INVALID,422,IR_INVALID,True,,5.0,6.1,Ошибка в схеме: колонка 0: операции пересекаются по кубитам
+R19,Попытка выполнить код в выражении параметра,researcher,IR_INVALID,422,IR_INVALID,True,,5.1,5.9,Ошибка в схеме: rx: неизвестный параметр «__import__»
+R20,Необъявленный параметр в выражении,researcher,IR_INVALID,422,IR_INVALID,True,,5.1,5.5,Ошибка в схеме: rx: неизвестный параметр «theta»
+R21,Деление на ноль в выражении параметра,researcher,IR_INVALID,422,IR_INVALID,True,,5.0,5.9,Ошибка в схеме: деление на ноль
+G2,Гость: прибор SpinQ,guest,ROLE_FORBIDDEN,422,ROLE_FORBIDDEN,True,,12.2,13.0,SpinQ Gemini №1 недоступен для вашей роли.
+G3,Гость: 9 кубитов при квоте 8,guest,QUOTA_QUBITS,422,QUOTA_QUBITS,True,,12.9,14.8,"Кубитов в схеме: 9, а ваша квота — до 8."
+G4,Гость: 1025 запусков при лимите 1024,guest,SHOTS_LIMIT,422,SHOTS_LIMIT,True,,12.7,13.9,Число shots должно быть от 1 до 1024.
+G5,Исследователь: 24 кубита на QazSim (предел симулятора),researcher,принята,201,принята,True,,16.9,18.4,
+G6,Исследователь: 100 000 запусков,researcher,принята,201,принята,True,,14.9,16.2,
+G7,Исследователь: схема Белла на GPU,researcher,принята,201,принята,True,,14.7,16.3,
+G1,Гость: схема Белла на QazSim,guest,принята,201,принята,True,,14.5,14.9,

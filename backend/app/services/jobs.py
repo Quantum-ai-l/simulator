@@ -22,16 +22,17 @@ from ..backends import BackendError, BaseBackend, CircuitInfo, RunOptions, get_b
 from ..backends.noise import normalize as normalize_noise
 from ..config import get_settings
 from ..db import SessionLocal
-from ..errors import Problem, notice
+from ..errors import Problem, http_error, notice
 from ..ir import IRError, has_nonterminal_ops, ir_to_qiskit, parse_ir, trim_idle_qubits
-from ..models import ROLE_RANK, TERMINAL_STATUSES, Job, JobStatus, Quota, Result, Role, User, utcnow
+from ..models import ROLE_RANK, TERMINAL_STATUSES, Circuit, Job, JobStatus, Quota, Result, Role, User, utcnow
 from ..quantum import NON_GATES
 from .quotas import ensure_quota, usage
 
+POOL_ID = "spinq"  # общий бэкенд SpinQ: задачу берёт первый свободный прибор
 log = logging.getLogger(__name__)
 
 STATEVECTOR_DISPLAY_MAX_QUBITS = 10
-STUDENT_DENSITY_MAX_QUBITS = 10
+GUEST_DENSITY_MAX_QUBITS = 10
 _inline_pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="qp-inline")
 # GPU одна: две задачи по 8 ГиБ на 16-гигабайтной карте не помещаются — как concurrency=1 у GPU-воркера (ТЗ §4.5)
 _inline_gpu_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="qp-inline-gpu")
@@ -54,6 +55,9 @@ def circuit_info(qc: QuantumCircuit) -> CircuitInfo:
     )
 
 
+DEFAULT_CPU_BACKEND = "qazsim"  # основной CPU-симулятор: «auto» и цифровой двойник
+
+
 def choose_backend(requested: str, n_qubits: int) -> tuple[BaseBackend, list[dict]]:
     """Автовыбор устройства по числу кубитов (ТЗ §4.5)."""
     if requested != "auto":
@@ -65,10 +69,10 @@ def choose_backend(requested: str, n_qubits: int) -> tuple[BaseBackend, list[dic
         gpu = get_backend("aer_sv_gpu")
         if gpu is not None:
             return gpu, []
-        return get_backend("aer_sv_cpu"), [
+        return get_backend(DEFAULT_CPU_BACKEND), [
             notice("GPU_FALLBACK", "GPU недоступен — задача выполнится на CPU, это может быть долго.")
         ]
-    return get_backend("aer_sv_cpu"), []
+    return get_backend(DEFAULT_CPU_BACKEND), []
 
 
 def validate(
@@ -83,7 +87,7 @@ def validate(
         raise Rejection("ROLE_FORBIDDEN", f"{name} недоступен для вашей роли.", backend=name)
     if opts.noise and not backend.supports_noise:
         raise Rejection(
-            "NOISE_UNSUPPORTED", f"Модель шума задаётся только для симуляторов Qiskit Aer, а не для {name}.", backend=name
+            "NOISE_UNSUPPORTED", f"Модель шума задаётся только для симуляторов QazSim и Aer, а не для {name}.", backend=name
         )
     if job_type == "vqc_training" and backend.kind == "remote_qpu":
         # parameter-shift требует 2P прогонов на шаг — квота кончится за один запуск (ТЗ §3.7).
@@ -101,14 +105,14 @@ def validate(
             "QUOTA_DEPTH", f"Глубина схемы {info.depth} больше лимита {quota.max_circuit_depth}.",
             depth=info.depth, max=quota.max_circuit_depth,
         )
-    if opts.method == "density_matrix" and user.role in (Role.guest, Role.student) and info.n_qubits > STUDENT_DENSITY_MAX_QUBITS:
+    if opts.method == "density_matrix" and user.role == Role.guest and info.n_qubits > GUEST_DENSITY_MAX_QUBITS:
         raise Rejection(
-            "QUOTA_DENSITY", f"Для студентов метод density_matrix ограничен {STUDENT_DENSITY_MAX_QUBITS} кубитами.",
-            max=STUDENT_DENSITY_MAX_QUBITS,
+            "QUOTA_DENSITY", f"Для гостя метод density_matrix ограничен {GUEST_DENSITY_MAX_QUBITS} кубитами.",
+            max=GUEST_DENSITY_MAX_QUBITS,
         )
 
     used = usage(db, user.id)
-    if used["jobs_24h"] >= quota.max_jobs_per_day:
+    if used["jobs_24h"] > quota.max_jobs_per_day:  # проверяемая задача уже записана и посчитана
         raise Rejection("QUOTA_JOBS", f"Исчерпан лимит {quota.max_jobs_per_day} задач за сутки.", max=quota.max_jobs_per_day)
     if used["active_jobs"] >= quota.max_concurrent_jobs:
         raise Rejection(
@@ -119,9 +123,26 @@ def validate(
         raise Rejection("QUOTA_GPU", "Исчерпана суточная квота GPU-времени.")
 
     try:
-        return backend.validate(info, opts)
+        warnings = backend.validate(info, opts)
     except BackendError as exc:
         raise Rejection(exc.code, exc.message, **exc.params) from exc
+    # Схема подходит прибору — теперь нужна вторая авторизация: логин и пароль от SpinQ.
+    if backend.kind == "local_hw":
+        from .spinq_creds import get_cred
+
+        cred = get_cred(db, user.id)
+        if cred is None:
+            raise Rejection(
+                "SPINQ_LOGIN_REQUIRED",
+                f"Для {name} нужен ваш логин и пароль от прибора SpinQ.", backend=name, backend_id=backend.id,
+            )
+        if cred.activated_at is None:
+            raise Rejection(
+                "SPINQ_LOGIN_PENDING",
+                "Ваш логин SpinQ ещё не заведён на приборах. Администратор добавит его — тогда можно будет запускать.",
+                backend=name, backend_id=backend.id,
+            )
+    return warnings
 
 
 def submit_job(
@@ -136,6 +157,11 @@ def submit_job(
     idempotency_key: str | None = None,
     job_type: str = "circuit_run",
 ) -> Job:
+    if circuit_id is not None:
+        # чужую схему к задаче привязать нельзя: иначе результат подменит публичную страницу автора
+        circ = db.get(Circuit, circuit_id)
+        if circ is None or (circ.owner_id != user.id and user.role != Role.admin):
+            raise http_error(404, "CIRCUIT_NOT_FOUND", "Схема не найдена")
     if idempotency_key:
         existing = db.scalar(select(Job).where(Job.user_id == user.id, Job.idempotency_key == idempotency_key))
         if existing is not None:
@@ -166,6 +192,12 @@ def submit_job(
     info = circuit_info(qc)
     backend, route_warnings = choose_backend(backend_id, info.n_qubits)
     warnings += route_warnings
+    from .lab import blocking_reservation
+
+    busy = blocking_reservation(db, user.id, backend.id, job_type)
+    if busy is not None:
+        raise Rejection("DEVICE_RESERVED", f"Прибор забронирован до {busy.ends_at:%H:%M} UTC: {busy.title}".strip(),
+                        until=busy.ends_at.isoformat(), title=busy.title)
     quota = ensure_quota(db, user)
 
     job = Job(
@@ -203,7 +235,7 @@ def submit_job(
         twin = Job(
             user_id=user.id,
             circuit_id=circuit_id,
-            backend_id="aer_sv_cpu",
+            backend_id=DEFAULT_CPU_BACKEND,
             job_type="digital_twin",
             shots=shots,
             status=JobStatus.queued,
@@ -323,7 +355,7 @@ def execute_job(job_id: str) -> None:
             _fail(db, job, JobStatus.failed, Problem("IR_INVALID", f"Ошибка в схеме: {exc}", detail=str(exc)), t0)
         except Exception as exc:  # noqa: BLE001 — любая ошибка должна закончиться статусом FAILED
             log.exception("job %s failed", job_id)
-            _fail(db, job, JobStatus.failed, Problem("INTERNAL", f"Внутренняя ошибка: {exc}", detail=str(exc)), t0)
+            _fail(db, job, JobStatus.failed, Problem("INTERNAL", "Внутренняя ошибка"), t0)
 
 
 def cancel_job(db: Session, job: Job) -> Job:
@@ -359,23 +391,28 @@ def recover_inline_jobs() -> None:
 
 # ---------- spinq-agent ----------
 
-def agent_claim(db: Session, device_id: str) -> tuple[Job, str] | None:
+def agent_claim(db: Session, device_id: str) -> tuple[Job, str, tuple[str, str] | None] | None:
     """Атомарно забирает следующую задачу прибора и транспилирует её (уровень 3)."""
     backend = get_backend(device_id)
     if backend is None or backend.queue != "spinq":
         raise Rejection("BACKEND_UNKNOWN", f"Прибор «{device_id}» не настроен.", backend=device_id)
+    from .lab import active_reservations, may_use
+
     while True:
-        job = db.scalar(
+        candidates = db.scalars(
             select(Job)
-            .where(Job.backend_id == device_id, Job.status == JobStatus.queued)
+            .where(Job.backend_id.in_([device_id, POOL_ID]), Job.status == JobStatus.queued)
             .order_by(Job.priority.desc(), Job.submitted_at)
-            .limit(1)
-        )
+            .limit(50)
+        ).all()
+        if active_reservations(db, device_id):  # бронь: берём только задачи тех, кому она разрешает
+            candidates = [j for j in candidates if may_use(db, j.user_id, device_id, j.job_type) is None]
+        job = candidates[0] if candidates else None
         if job is None:
             return None
         claimed = db.execute(
             update(Job).where(Job.id == job.id, Job.status == JobStatus.queued)
-            .values(status=JobStatus.transpiling, started_at=utcnow())
+            .values(status=JobStatus.transpiling, started_at=utcnow(), provider_job_id=device_id)  # на каком приборе считали
         ).rowcount
         db.commit()
         if claimed:
@@ -388,7 +425,9 @@ def agent_claim(db: Session, device_id: str) -> tuple[Job, str] | None:
         job.transpiled_qasm, job.transpile_metrics = tc.qasm, tc.metrics
         job.status = JobStatus.running
         db.commit()
-        return job, qasm2.dumps(tc.circuit)
+        from .spinq_creds import use_cred
+
+        return job, qasm2.dumps(tc.circuit), use_cred(db, job.user_id)
     except Exception as exc:  # noqa: BLE001
         log.exception("agent claim %s failed", job.id)
         job.status, job.error_code = JobStatus.failed, "TRANSPILE_FAILED"

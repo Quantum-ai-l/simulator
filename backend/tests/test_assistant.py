@@ -168,8 +168,8 @@ def test_ollama_unreachable_raises_unavailable():
         asyncio.run(_collect(p.stream(turn("q"))))
 
 
-def test_chat_endpoint_offline(student):
-    r = student.post("/api/assistant/chat", json={"messages": [{"role": "user", "content": "Что такое кубит?"}]})
+def test_chat_endpoint_offline(member):
+    r = member.post("/api/assistant/chat", json={"messages": [{"role": "user", "content": "Что такое кубит?"}]})
     assert r.status_code == 200 and r.headers["content-type"].startswith("application/x-ndjson")
     ev = events(r)
     assert ev[0] == {"type": "meta", "provider": "offline", "fallback": False}
@@ -177,18 +177,18 @@ def test_chat_endpoint_offline(student):
     assert ev[-1] == {"type": "done"}
 
 
-def test_chat_explains_my_circuit_and_job(student):
-    job = wait_job(student, student.post("/api/jobs", json={"ir": bell_ir(), "backend_id": "aer_sv_cpu", "shots": 100}).json()["id"])
+def test_chat_explains_my_circuit_and_job(member):
+    job = wait_job(member, member.post("/api/jobs", json={"ir": bell_ir(), "backend_id": "qazsim", "shots": 100}).json()["id"])
     body = {"messages": [{"role": "user", "content": "Explain my circuit"}], "lang": "en",
             "context": {"page": "composer", "ir": bell_ir(), "job_id": job["id"]}}
-    answer = "".join(e.get("text", "") for e in events(student.post("/api/assistant/chat", json=body)))
+    answer = "".join(e.get("text", "") for e in events(member.post("/api/assistant/chat", json=body)))
     assert "Bell state" in answer
     body["messages"] = [{"role": "user", "content": "Why this result?"}]
-    answer = "".join(e.get("text", "") for e in events(student.post("/api/assistant/chat", json=body)))
-    assert "Latest job: backend aer_sv_cpu" in answer and "Most frequent outcomes" in answer
+    answer = "".join(e.get("text", "") for e in events(member.post("/api/assistant/chat", json=body)))
+    assert "Latest job: backend qazsim" in answer and "Most frequent outcomes" in answer
 
 
-def test_context_goes_into_last_question_only(student, monkeypatch):
+def test_context_goes_into_last_question_only(member, monkeypatch):
     seen = {}
 
     class Spy:
@@ -201,14 +201,14 @@ def test_context_goes_into_last_question_only(student, monkeypatch):
     monkeypatch.setattr("app.api.assistant.get_provider", lambda: Spy())
     body = {"messages": [{"role": "assistant", "content": "привет"}, {"role": "user", "content": "что такое H?"}],
             "context": {"ir": bell_ir(), "page": "composer"}}
-    student.post("/api/assistant/chat", json=body)
+    member.post("/api/assistant/chat", json=body)
     msgs = seen["turn"].messages
     assert msgs[0]["role"] == "user"  # история для модели начинается с вопроса
     assert msgs[-1]["content"].startswith("<context>") and msgs[-1]["content"].endswith("что такое H?")
     assert "current_circuit" in msgs[-1]["content"]
 
 
-def test_unavailable_model_falls_back_to_reference(student, monkeypatch):
+def test_unavailable_model_falls_back_to_reference(member, monkeypatch):
     class Down:
         name = "ollama"
 
@@ -217,7 +217,7 @@ def test_unavailable_model_falls_back_to_reference(student, monkeypatch):
             yield  # pragma: no cover
 
     monkeypatch.setattr("app.api.assistant.get_provider", lambda: Down())
-    ev = events(student.post("/api/assistant/chat", json={"messages": [{"role": "user", "content": "что такое кубит"}]}))
+    ev = events(member.post("/api/assistant/chat", json={"messages": [{"role": "user", "content": "что такое кубит"}]}))
     assert ev[1] == {"type": "meta", "provider": "offline", "fallback": True}
     assert "Кубит" in ev[2]["text"]
 
@@ -231,13 +231,13 @@ def test_assistant_quota(admin, client):
     assert over.status_code == 429 and over.json()["detail"]["code"] == "ASSISTANT_QUOTA"
 
 
-def test_foreign_job_not_leaked(student, admin, client):
+def test_foreign_job_not_leaked(member, admin, client):
     # задача администратора
-    other = admin.post("/api/jobs", json={"ir": bell_ir(), "backend_id": "aer_sv_cpu", "shots": 10}).json()
+    other = admin.post("/api/jobs", json={"ir": bell_ir(), "backend_id": "qazsim", "shots": 10}).json()
     # студент (новая сессия в том же клиенте) спрашивает с чужим job_id
     from .conftest import _login
 
-    _login(client, "student")
+    _login(client, "researcher")
     body = {"messages": [{"role": "user", "content": "Почему такой результат?"}], "context": {"job_id": other["id"]}}
     answer = "".join(e.get("text", "") for e in events(client.post("/api/assistant/chat", json=body)))
-    assert "aer_sv_cpu" not in answer
+    assert "qazsim" not in answer

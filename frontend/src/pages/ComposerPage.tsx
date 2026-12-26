@@ -12,7 +12,8 @@ import {
 } from "@dnd-kit/core";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
+import { EXAMPLES } from "../composer/examples";
 import { api } from "../api/client";
 import { useJob } from "../api/hooks";
 import { TERMINAL } from "../api/types";
@@ -65,7 +66,11 @@ export function ComposerPage() {
   const { id } = useParams();
   const s = useComposer();
   const n = nQubits(s.ir);
-  const readOnly = useNarrow(); // на узком экране — только просмотр (правило 10)
+  // На телефоне и планшете редактор тоже правит схему: гейт выбирается касанием в палитре (нижняя шторка),
+  // ставится касанием клетки; перетаскивание — долгим нажатием, чтобы обычный свайп прокручивал сетку.
+  const touch = useNarrow();
+  const readOnly = false;
+  const [sheet, setSheet] = useState(false);
   const gridRef = useRef<SVGSVGElement>(null);
   const resultRef = useRef<HTMLElement>(null);
   // курсор выполнения: пока задача идёт, и не меньше одного прохода — симулятор успевает за доли секунды
@@ -77,10 +82,10 @@ export function ComposerPage() {
   const [hoverSpan, setHoverSpan] = useState(1);
   const [overlay, setOverlay] = useState<string | null>(null);
   const [jobId, setJobId] = useState<string | null>(null);
-  const [tab, setTab] = useState<"result" | (typeof CODE_TABS)[number]["id"]>("qasm");
+  const [tab, setTab] = useState<"result" | (typeof CODE_TABS)[number]["id"]>("result");
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(PointerSensor, { activationConstraint: touch ? { delay: 250, tolerance: 8 } : { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: gridSteps }),
   );
 
@@ -91,6 +96,20 @@ export function ComposerPage() {
       .then((c) => useComposer.getState().load(c.ir, { id: c.id, name: c.name }))
       .catch((e: unknown) => useComposer.setState({ error: toProblem(e) }));
   }, [id]);
+
+  useEffect(() => {
+    if (touch && s.armed) setSheet(false);
+  }, [touch, s.armed]);
+
+  // Открытие примера из Quantum Toolbox по ссылке /composer?example=bell (параметр сразу убираем из адреса)
+  const [search, setSearch] = useSearchParams();
+  useEffect(() => {
+    const exId = search.get("example");
+    const ex = exId ? EXAMPLES.find((e) => e.id === exId) : undefined;
+    if (!ex) return;
+    useComposer.getState().load(ex.build(), { id: null, name: t(`examples.${ex.id}`) });
+    setSearch({}, { replace: true });
+  }, [search, setSearch, t]);
 
   useEffect(() => {
     const move = (e: PointerEvent) => (pointer.current = { x: e.clientX, y: e.clientY });
@@ -262,9 +281,9 @@ export function ComposerPage() {
   return (
     <div className="space-y-3 p-3">
       <Toolbar readOnly={readOnly} onJob={showJob} />
-      {readOnly && <p className="rounded-md bg-accent-soft px-3 py-2 text-sm text-accent">{t("composer.readOnlyNarrow")}</p>}
+      {touch && <p className="rounded-[var(--radius-control)] bg-accent-soft px-3 py-2 text-sm text-accent-ink">{t("composerx.touchHint")}</p>}
       {s.error && (
-        <div className="flex items-center justify-between rounded-md bg-bad-soft px-3 py-2 text-sm text-bad" role="alert">
+        <div className="flex items-center justify-between rounded-[var(--radius-control)] bg-bad-soft px-3 py-2 text-sm text-bad" role="alert">
           {pt(s.error)}
           <button onClick={s.clearError} aria-label={t("common.close")}>
             ✕
@@ -274,8 +293,16 @@ export function ComposerPage() {
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-stretch">
         <DndContext sensors={readOnly ? [] : sensors} onDragStart={onDragStart} onDragMove={onDragMove} onDragEnd={onDragEnd} onDragCancel={() => (setHover(null), setOverlay(null))}>
-          {/* на узком экране редактор только для просмотра — палитра не нужна, а сетке нужна вся ширина */}
-          {!readOnly && <Palette readOnly={readOnly} />}
+          {!touch && <Palette readOnly={readOnly} />}
+          {touch && sheet && (
+            <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label={t("composerx.paletteSheet")}>
+              <button type="button" className="absolute inset-0 bg-black/30" aria-label={t("common.close")} onClick={() => setSheet(false)} />
+              <div className="absolute inset-x-0 bottom-0 max-h-[72vh] overflow-y-auto rounded-none bg-panel p-3 shadow-[var(--shadow-pop)]">
+                <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-line" aria-hidden />
+                <Palette readOnly={readOnly} />
+              </div>
+            </div>
+          )}
           <main className="panel flex min-w-0 flex-1 flex-col">
             <div className="min-h-64 flex-1 overflow-auto p-2">
               <Grid ref={gridRef} readOnly={readOnly} hover={hover} hoverSpan={hoverSpan} onCellClick={onCellClick} onColumnClick={onColumnClick} running={sweeping} />
@@ -291,7 +318,7 @@ export function ComposerPage() {
           </main>
           <DragOverlay dropAnimation={null}>
             {overlay && (
-              <div className="pointer-events-none flex h-9 min-w-9 items-center justify-center rounded-md border border-accent bg-panel px-2 text-xs font-semibold shadow-lg">
+              <div className="pointer-events-none flex h-9 min-w-9 items-center justify-center rounded-[var(--radius-control)] border border-accent bg-panel px-2 text-xs font-semibold shadow-[var(--shadow-pop)]">
                 {overlay}
               </div>
             )}
@@ -305,6 +332,13 @@ export function ComposerPage() {
           <Parameters readOnly={readOnly} />
         </aside>
       </div>
+
+      {touch && !sheet && (
+        <button type="button" onClick={() => setSheet(true)}
+          className="fixed bottom-5 left-1/2 z-30 flex h-12 -translate-x-1/2 items-center gap-2 rounded-[var(--radius-control)] bg-accent px-5 text-sm font-medium text-on-accent shadow-[var(--shadow-pop)]">
+          <span aria-hidden className="text-lg leading-none">+</span>{s.armed ? t("composerx.changeGate") : t("composerx.addGate")}
+        </button>
+      )}
 
       <section ref={resultRef} className="panel scroll-mt-3">
         <div className="flex gap-1 overflow-x-auto border-b border-line px-2 pt-2">

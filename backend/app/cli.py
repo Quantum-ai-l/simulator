@@ -40,7 +40,7 @@ def main(argv: list[str] | None = None) -> None:
     cu = sub.add_parser("create-user", help="создать или обновить пользователя")
     cu.add_argument("--email", required=True)
     cu.add_argument("--password", help="если не указан — будет запрошен")
-    cu.add_argument("--role", default="student", choices=[r.value for r in Role])
+    cu.add_argument("--role", default="guest", choices=[r.value for r in Role])
     cu.add_argument("--name", default="")
     args = parser.parse_args(argv)
 

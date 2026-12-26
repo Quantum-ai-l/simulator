@@ -61,7 +61,7 @@ export function ImportPanel({ onImported, onClose }: { onImported: (ir: CircuitI
         </button>
         <span className="text-xs text-muted">{t("composer.import.hint")}</span>
       </div>
-      {error && <p className="rounded-md bg-bad-soft p-2 text-sm text-bad">{pt(error)}</p>}
+      {error && <p className="rounded-[var(--radius-control)] bg-bad-soft p-2 text-sm text-bad">{pt(error)}</p>}
     </div>
   );
 }

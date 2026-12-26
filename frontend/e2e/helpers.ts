@@ -9,7 +9,7 @@ const CH = 46;
 export const API = `http://127.0.0.1:${process.env.E2E_API_PORT ?? "8001"}`;
 export const AGENT = { Authorization: "Bearer e2e-agent-token" };
 
-export async function login(page: Page, who: "student" | "admin" = "student") {
+export async function login(page: Page, who: "student" | "guest" | "admin" = "student") {
   await page.goto("/login");
   await page.getByLabel("Email").fill(`${who}@e2e.kz`);
   await page.getByLabel("Пароль").fill(`e2e-${who}-pass`);
@@ -17,6 +17,8 @@ export async function login(page: Page, who: "student" | "admin" = "student") {
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.getByRole("link", { name: "Редактор схем" }).click();
   await expect(page.getByTestId("circuit-grid")).toBeVisible();
+  // внизу по умолчанию открыта вкладка «Результат»; тестам кода нужна вкладка OpenQASM
+  await page.getByRole("button", { name: "OpenQASM 3", exact: true }).click();
 }
 
 export async function cell(page: Page, wire: number, column: number) {
@@ -57,8 +59,8 @@ export async function menu(page: Page, name: "Файл" | "Открыть", item
   await page.getByRole("menuitem", { name: item, exact: true }).click();
 }
 
-/** Язык интерфейса — в меню аккаунта (кнопка с почтой пользователя). */
-export async function setLanguage(page: Page, name: "Қазақша" | "Русский" | "English", who = "student") {
-  await page.getByRole("button", { name: `${who}@e2e.kz` }).click();
+/** Язык интерфейса — выпадающий список в шапке. */
+export async function setLanguage(page: Page, name: "Қазақша" | "Русский" | "English", _who = "student") {
+  await page.getByRole("button", { name: /^(Язык|Language|Тіл)$/ }).click();
   await page.getByRole("menuitemradio", { name }).click();
 }

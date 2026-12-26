@@ -323,7 +323,7 @@ export function QSphere({
         width={size}
         height={size}
         viewBox={`0 0 ${size} ${size}`}
-        className="max-w-full cursor-grab touch-none select-none rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] active:cursor-grabbing"
+        className="max-w-full cursor-grab touch-none select-none rounded-[var(--radius-control)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] active:cursor-grabbing"
         role="img"
         tabIndex={0}
         aria-label={t("results.qsphereAria", { states: summary })}

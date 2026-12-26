@@ -44,7 +44,7 @@ function ExprInput({ opId, index, value, readOnly, label }: { opId: string; inde
           aria-invalid={!!error}
         />
       </div>
-      <div className={`mt-0.5 ${label ? "pl-16" : "pl-6"} text-[11px] ${error ? "text-bad" : "text-muted"}`}>
+      <div className={`mt-0.5 ${label ? "pl-16" : "pl-6"} text-xs ${error ? "text-bad" : "text-muted"}`}>
         {error ? pt(error) : preview !== null ? `= ${preview}` : t("composer.props.needValues")}
       </div>
     </div>
@@ -103,7 +103,7 @@ function InitEditor({ op, n, readOnly }: { op: Op; n: number; readOnly: boolean 
           {t("composer.init.normalize")}
         </button>
       )}
-      <p className="text-[11px] text-muted">{t("composer.init.help")}</p>
+      <p className="text-xs text-muted">{t("composer.init.help")}</p>
     </div>
   );
 }
@@ -142,7 +142,7 @@ function BlockPanel({ id, readOnly }: { id: string; readOnly: boolean }) {
           </button>
         </div>
       )}
-      <p className="text-[11px] text-muted">{t("composer.block.help")}</p>
+      <p className="text-xs text-muted">{t("composer.block.help")}</p>
     </div>
   );
 }
@@ -176,10 +176,10 @@ export function Properties({ readOnly }: { readOnly: boolean }) {
             <span className="text-xs text-muted">{t("composer.props.column", { column: op.column })}</span>
           </div>
           {parent && (
-            <div className="flex items-center justify-between gap-2 rounded-md bg-sunken px-2 py-1.5 text-xs">
+            <div className="flex items-center justify-between gap-2 rounded-[var(--radius-control)] bg-sunken px-2 py-1.5 text-xs">
               <span>{t("composer.block.partOf", { label: parent.label })}</span>
               {!readOnly && (
-                <button className="text-accent hover:underline" onClick={() => setBlockCollapsed(parent.id, true)}>
+                <button className="text-accent-ink hover:underline" onClick={() => setBlockCollapsed(parent.id, true)}>
                   {t("composer.block.collapse")}
                 </button>
               )}
@@ -213,7 +213,7 @@ export function Properties({ readOnly }: { readOnly: boolean }) {
               {op.params.map((p, i) => (
                 <ExprInput key={i} opId={op.id} index={i} value={p.expr} readOnly={readOnly} />
               ))}
-              <p className="text-[11px] text-muted">{t("composer.props.paramHelp")}</p>
+              <p className="text-xs text-muted">{t("composer.props.paramHelp")}</p>
             </div>
           )}
           {!readOnly && (

@@ -34,7 +34,7 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
     if (m.index > last) out.push(text.slice(last, m.index));
     if (m[1] !== undefined) out.push(<strong key={`${keyPrefix}-${i++}`}>{m[1]}</strong>);
     else out.push(
-      <code key={`${keyPrefix}-${i++}`} className="rounded bg-sunken px-1 font-mono text-[0.85em]">
+      <code key={`${keyPrefix}-${i++}`} className="rounded-[var(--radius-control)] bg-sunken px-1 font-mono text-[0.85em]">
         {m[2]}
       </code>,
     );

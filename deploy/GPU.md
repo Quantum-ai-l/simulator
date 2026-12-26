@@ -11,8 +11,8 @@ Ubuntu 24.04 в WSL2; драйвер NVIDIA ставится только в Win
 
 ```bash
 uv venv -p 3.12 ~/qp-venv && export VIRTUAL_ENV=~/qp-venv
-cd /mnt/c/path/to/qplatform/backend
-uv pip install -r requirements.txt && uv pip uninstall qiskit-aer && uv pip install -r requirements-gpu.txt
+cd /mnt/c/projects/qplatform/backend
+uv pip install -r requirements-dev.txt && uv pip uninstall qiskit-aer && uv pip install -r requirements-gpu.txt
 QP_TEST_GPU=1 ~/qp-venv/bin/python -m pytest -q    # 132 теста, из них 8 GPU (tests/test_gpu.py)
 ```
 
@@ -51,7 +51,7 @@ sudo usermod -aG docker $USER && sudo systemctl enable --now docker
 запускается в WSL:
 
 ```bash
-cd /mnt/c/path/to/qplatform/backend
+cd /mnt/c/projects/qplatform/backend
 QP_GPU_ENABLED=true QP_GPU_MEMORY_GB=16 ~/qp-venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 

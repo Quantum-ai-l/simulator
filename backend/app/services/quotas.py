@@ -21,11 +21,6 @@ ROLE_DEFAULTS: dict[Role, dict[str, int]] = {
         gpu_seconds_per_day=0, remote_shots_per_month=0, max_job_runtime_sec=60, max_concurrent_jobs=1,
         assistant_messages_per_day=20,
     ),
-    Role.student: dict(
-        max_qubits=24, max_shots_per_job=8192, max_jobs_per_day=200, max_circuit_depth=2000,
-        gpu_seconds_per_day=600, remote_shots_per_month=0, max_job_runtime_sec=300, max_concurrent_jobs=3,
-        assistant_messages_per_day=100,
-    ),
     Role.researcher: dict(
         max_qubits=32, max_shots_per_job=100_000, max_jobs_per_day=1000, max_circuit_depth=20_000,
         gpu_seconds_per_day=UNLIMITED, remote_shots_per_month=100_000, max_job_runtime_sec=1800,
@@ -37,9 +32,8 @@ ROLE_DEFAULTS: dict[Role, dict[str, int]] = {
         max_concurrent_jobs=20, assistant_messages_per_day=UNLIMITED,
     ),
 }
-ROLE_DEFAULTS[Role.instructor] = dict(ROLE_DEFAULTS[Role.researcher])
 
-QUOTA_FIELDS = tuple(ROLE_DEFAULTS[Role.student])
+QUOTA_FIELDS = tuple(ROLE_DEFAULTS[Role.guest])
 
 
 def default_quota(user: User) -> Quota:

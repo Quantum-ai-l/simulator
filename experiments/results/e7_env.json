@@ -1,0 +1,27 @@
+{
+  "date_utc": "2026-12-05T11:00:38+00:00",
+  "python": "3.12.3",
+  "os": "Windows 11",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13400F",
+  "cpu_threads": 16,
+  "ram_gb": 31.8,
+  "qiskit": "2.5.2",
+  "pennylane": "0.45.1",
+  "scikit_learn": "1.9.1",
+  "qazsim": "0.2.1",
+  "platform_processor": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+  "total_runtime_s": 238.5,
+  "runs": 120,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "vqc_params": {
+    "embedding": "angle",
+    "ansatz": "strong",
+    "layers": 2,
+    "epochs": 30,
+    "lr": 0.05
+  }
+}

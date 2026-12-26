@@ -6,21 +6,14 @@
     "dark": "Dark theme"
   },
   "nav": {
-    "composer": "Circuit composer",
     "jobs": "Jobs",
-    "backends": "Backends",
     "logout": "Sign out",
-    "quota": "Jobs today: {{used}} / {{max}}",
-    "quotaHint": "Quota uses a rolling 24-hour window",
     "dashboard": "Dashboard",
-    "admin": "Admin",
     "language": "Language"
   },
   "roles": {
     "guest": "guest",
-    "student": "student",
     "researcher": "researcher",
-    "instructor": "instructor",
     "admin": "administrator"
   },
   "auth": {
@@ -69,7 +62,6 @@
     "selectColumnsHint": "Layer: click and Shift+click column numbers",
     "repeatLayer": "Repeat layer",
     "unsavedWarning": "Unsaved changes will be lost.",
-    "readOnlyNarrow": "The screen is narrower than 1024 px, so the composer is view-only. Build circuits on a computer.",
     "armedHint": "Click a grid cell to place {{name}}. Esc cancels.",
     "dropHint": "Drag a gate from the palette onto a wire. Drag a gate off the grid to delete it. Delete removes the selected gate.",
     "limits": "{{ops}} / {{max}} operations",
@@ -147,6 +139,7 @@
         "nisq": "Typical NISQ device",
         "custom": "Custom values"
       },
+      "noiseUnsupported": "This platform has its own noise: custom noise is available only on QazSim and Aer GPU simulators",
       "noiseValues": "Errors: single-qubit gates {{p1}}%, CX {{p2}}%, readout {{readout}}%.",
       "noiseFields": {
         "p1": "1q gate, %",
@@ -155,7 +148,13 @@
       },
       "sending": "Submitting…",
       "run": "Run",
-      "advanced": "Advanced"
+      "advanced": "Advanced",
+      "blockQubits": "A {{n}}-qubit circuit does not fit: {{name}} supports at most {{max}}. Remove qubits or pick another backend.",
+      "blockOffline": "{{name}} is unavailable (offline). Pick another device.",
+      "blockLogin": "Enter your SpinQ login and password for {{name}} below.",
+      "device": "Device",
+      "anyDevice": "Any free device (faster)",
+      "blockPending": "Your SpinQ login is waiting for the administrator to add it to the devices. Then the button will work."
     },
     "import": {
       "button": "Import QASM",
@@ -168,7 +167,6 @@
       "menu": "Import OpenQASM…"
     },
     "export": {
-      "label": "Export…",
       "svg": "Export as SVG",
       "png": "Export as PNG"
     },
@@ -232,8 +230,7 @@
     "device": "Real device",
     "twinLegend": "Blue bars show the device, grey bars the ideal simulator (digital twin).",
     "twinPending": "The digital twin is still running…",
-    "divergence": "Total variation: {{tvd}} · Hellinger fidelity: {{fidelity}}",
-    "statevector": "Statevector",
+    "divergence": "Total variation: {{tvd}}, Hellinger fidelity: {{fidelity}}",
     "transpile": "Transpilation report",
     "basis": "State",
     "amplitude": "Amplitude",
@@ -269,11 +266,9 @@
       "bloch": "The arrow shows the state of a single qubit. If it is shorter than the radius, the qubit is entangled with others and has no pure state of its own."
     },
     "qsphere": "Q-sphere",
-    "qsphereHint": "Each dot is a basis state: latitude = number of ones (|0…0⟩ on top, |1…1⟩ at the bottom), size = probability, colour = phase. Global phase removed. Drag or use arrow keys to rotate, double-click to reset.",
     "qsphereReset": "Reset view",
     "qsphereAria": "Q-sphere: {{states}}",
     "bloch": "Bloch spheres",
-    "blochHint": "The arrow shows the state of a single qubit. If it's shorter than the radius, the qubit is entangled with others and has no pure state of its own.",
     "noise": "Noise: 1q {{p1}}%, CX {{p2}}%, readout {{readout}}%",
     "idealStateNote": "This is the ideal, noise-free state: noise only affects the histogram.",
     "blochAria": "Bloch sphere {{label}}: x={{x}}, y={{y}}, z={{z}}",
@@ -286,7 +281,8 @@
     "tvdTile": "Distribution difference",
     "tvdHint": "The share of shots that landed “elsewhere” compared with the ideal.",
     "diffTitle": "Where the device differs most from the ideal",
-    "diffCol": "Difference, pp"
+    "diffCol": "Difference, pp",
+    "shotsN": "{{n}} shots"
   },
   "jobs": {
     "title": "Jobs",
@@ -299,7 +295,10 @@
     "empty": "No jobs yet.",
     "twin": "digital twin",
     "twinOf": "← device job",
-    "cancel": "Cancel",
+    "cancel": "Cancel job",
+    "cancelAsk": "Really cancel this job?",
+    "cancelYes": "Yes, cancel",
+    "cancelNo": "No",
     "transpiledQasm": "Transpiled circuit (OpenQASM 3)",
     "status": {
       "CREATED": "created",
@@ -315,27 +314,20 @@
     }
   },
   "backends": {
-    "title": "Compute backends",
     "inQueue": "{{n}} queued",
-    "kindLabel": "Type",
-    "kind": {
-      "simulator": "simulator",
-      "local_hw": "lab device",
-      "remote_qpu": "remote QPU"
-    },
     "status": {
-      "online": "online",
+      "online": "free",
       "busy": "busy",
       "offline": "offline",
       "calibrating": "calibrating",
       "disabled": "not connected"
     },
-    "qubits": "Qubits",
-    "device": "Device",
-    "queue": "Queue",
-    "methods": "Methods",
-    "minRole": "Minimum role",
-    "notAllowed": "Not available for your role"
+    "group": {
+      "simulator": "Simulators",
+      "local_hw": "Real SpinQ quantum computers (2 qubits)",
+      "remote_qpu": "Remote QPUs"
+    },
+    "freeOf": "{{n}} of {{total}} free"
   },
   "errors": {
     "where": {
@@ -353,7 +345,6 @@
     "SESSION_EXPIRED": "Your session has expired. Please sign in again.",
     "SESSION_REVOKED": "Your session was revoked. Please sign in again.",
     "CIRCUIT_NOT_FOUND": "Circuit not found.",
-    "GUEST_NO_SAVE": "Guests can't save circuits.",
     "JOB_NOT_FOUND": "Job not found.",
     "USER_NOT_FOUND": "User not found.",
     "JOB_NOT_AWAITING": "This job isn't waiting for a result.",
@@ -365,7 +356,7 @@
     "SHOTS_LIMIT": "Shots must be between 1 and {{max}}.",
     "QUOTA_QUBITS": "The circuit has {{n}} qubits, but your quota allows up to {{max}}.",
     "QUOTA_DEPTH": "Circuit depth {{depth}} exceeds the limit of {{max}}.",
-    "QUOTA_DENSITY": "For students, the density matrix method is limited to {{max}} qubits.",
+    "QUOTA_DENSITY": "For guests, the density matrix method is limited to {{max}} qubits.",
     "QUOTA_JOBS": "You've reached the daily job limit ({{max}}).",
     "QUOTA_CONCURRENT": "You've reached the limit of {{max}} concurrent jobs. Wait for the current ones to finish.",
     "QUOTA_GPU": "You've used up today's GPU time quota.",
@@ -384,7 +375,7 @@
     "ALREADY_FINISHED": "The job has already finished.",
     "TIMEOUT": "The job ran out of time.",
     "INTERRUPTED": "Interrupted by a server restart.",
-    "INTERNAL": "Internal error: {{detail}}",
+    "INTERNAL": "Internal error",
     "DEVICE_ERROR": "Device error: {{detail}}",
     "TRANSPILE_FAILED": "Transpilation error: {{detail}}",
     "GPU_FALLBACK": "No GPU is available, so the job will run on the CPU. This may be slow.",
@@ -428,6 +419,11 @@
     "IMPORT_PARSE": "Couldn't parse the QASM: {{detail}}",
     "IMPORT_CONTROL_FLOW": "The visual composer doesn't support conditionals or loops yet.",
     "IMPORT_TOO_LARGE": "The circuit is too large for the composer: up to {{max_qubits}} qubits and {{max_ops}} operations.",
+    "QASM_INCLUDE_FORBIDDEN": "Only include \"qelib1.inc\" and \"stdgates.inc\" are allowed",
+    "BODY_TOO_LARGE": "The request is too large (max {{limit_mb}} MB)",
+    "RATE_LIMITED": "Too many requests — wait a minute",
+    "CSRF_ORIGIN": "Request rejected: foreign Origin",
+    "API_KEY_FORBIDDEN": "This action is not available with an API key — sign in to your account",
     "IMPORT_EXPR": "The composer doesn't support the expression “{{expr}}”.",
     "IMPORT_GATE": "Couldn't convert the “{{gate}}” gate to the composer palette.",
     "ASSISTANT_QUOTA": "You've used today's assistant message limit ({{max}}).",
@@ -439,19 +435,33 @@
     "INIT_NORM": "The vector is not normalized: the sum of squares is {{sum}}, it must be 1.",
     "INIT_NOT_FIRST": "Initialize must come first on its wires — there are gates before it.",
     "INIT_WIDTH": "Initialize spans 1 to {{max}} qubits.",
-    "INIT_ZERO": "All amplitudes are zero — this vector cannot be normalized."
+    "INIT_ZERO": "All amplitudes are zero — this vector cannot be normalized.",
+    "SPINQ_LOGIN_REQUIRED": "{{backend}} needs your SpinQ device login and password. Enter them in the run panel.",
+    "CRED_UNREADABLE": "The password can't be decrypted: the encryption key changed. Ask the user to enter it again.",
+    "NOT_FOUND": "Record not found.",
+    "SPINQ_LOGIN_PENDING": "Your SpinQ login is not on the devices yet. The administrator will add it — then you can run.",
+    "DEVICE_RESERVED": "The device is booked: “{{title}}”",
+    "NOT_CALIBRATED": "This platform is not calibrated",
+    "CALIBRATION_EXISTS": "A check is already running",
+    "RESERVATION_BAD_DEVICE": "Only SpinQ devices can be booked",
+    "RESERVATION_BAD_TIME": "Bookings are 15 minutes to {{hours}} hours and not in the past",
+    "RESERVATION_OVERLAP": "Overlaps with booking “{{title}}”",
+    "RESERVATION_NOT_FOUND": "Booking not found",
+    "SUBMIT_NOT_COMPLETED": "Only a completed job with a result can be submitted",
+    "KEY_LIMIT": "No more than {{limit}} keys",
+    "KEY_NOT_FOUND": "Key not found",
+    "BAD_API_KEY": "Invalid or revoked API key",
+    "NOTEBOOK_NOT_FOUND": "Notebook not found",
+    "NOTEBOOK_LIMIT": "No more than {{limit}} notebooks",
+    "SHARE_NOT_FOUND": "The link is invalid",
+    "ASSISTANT_EMPTY": "Describe the circuit",
+    "ASSISTANT_NO_CIRCUIT": "Could not build a circuit. Try: “Bell”, “GHZ on 4 qubits”, “Grover 11”, “QFT on 3 qubits”",
+    "ASSISTANT_BAD_QASM": "The model returned an invalid circuit"
   },
   "dashboard": {
-    "title": "Hello, {{name}}",
     "newCircuit": "New circuit",
-    "openLast": "Open “{{name}}”",
-    "jobs24h": "Jobs in the last 24 hours",
-    "active": "Running now",
-    "gpu": "GPU time in the last 24 hours",
     "sec": " s",
     "unlimited": "no limit",
-    "limits": "Your per-job limits: up to {{qubits}} qubits and {{shots}} shots.",
-    "recent": "Recent jobs",
     "activity": {
       "title": "Activity, last 24 hours",
       "ok": "Completed",
@@ -470,7 +480,6 @@
     "user": "User",
     "role": "Role",
     "active": "active",
-    "jobs24h": "{{n}} jobs in 24 h",
     "saved": "Saved",
     "quota": {
       "max_qubits": "Qubits",
@@ -480,10 +489,25 @@
       "gpu_seconds_per_day": "GPU, s/day",
       "max_job_runtime_sec": "Timeout, s",
       "assistant_messages_per_day": "Assistant/day"
+    },
+    "spinq": {
+      "title": "SpinQ device logins",
+      "hint": "Logins entered by users. New ones are on top in yellow: add the login and password to the devices, then click “Added to devices”.",
+      "login": "Login",
+      "password": "Password",
+      "updated": "Updated",
+      "used": "Last run",
+      "show": "Show",
+      "hide": "Hide",
+      "empty": "No one has entered a login yet.",
+      "state": "Status",
+      "active": "added",
+      "activate": "Added to devices",
+      "activateHint": "Click after you added this login and password to all SpinQ devices",
+      "pendingCount": "waiting: {{n}}"
     }
   },
   "assistant": {
-    "button": "Assistant",
     "title": "Assistant",
     "subtitle": "I explain terms, buttons and panels, your circuit and your results",
     "empty": "Ask anything about quantum computing or the platform. You can also press “?” on any panel and I'll explain what each part of it does.",
@@ -513,5 +537,579 @@
       "results": "How do I read the Result tab?",
       "backends": "What are backends and how do they differ?"
     }
+  },
+  "spinq": {
+    "title": "SpinQ device login",
+    "hint": "One SpinQ login and password for all devices. The administrator must add a new login to the devices first. The password is stored encrypted.",
+    "login": "SpinQ login",
+    "password": "SpinQ password",
+    "save": "Save and sign in",
+    "cancel": "Cancel",
+    "loggedAs": "Device: signed in as",
+    "change": "Change",
+    "active": "active",
+    "pending": "waiting for administrator"
+  },
+  "about": {
+    "title": "About us",
+    "subtitle": "A small group with a wide reach.",
+    "intro": "Quantum AI quantum computing laboratory.",
+    "site": "More on the lab website"
+  },
+  "shell": {
+    "tabs": {
+      "learn": "Learn",
+      "platform": "Platform",
+      "community": "Community"
+    },
+    "groups": {
+      "overview": "Overview",
+      "apps": "Applications",
+      "admin": "Administration",
+      "work": "Work",
+      "devices": "Devices",
+      "learn": "Learning"
+    },
+    "nav": {
+      "dashboard": "Home",
+      "guides": "Guides",
+      "notebooks": "Notebooks",
+      "composer": "Circuit composer",
+      "jobs": "Jobs",
+      "platforms": "Devices and simulators",
+      "toolbox": "Algorithm library",
+      "keys": "Access keys",
+      "usage": "Usage Explorer",
+      "settings": "Settings",
+      "admin": "Administration",
+      "about": "About the lab",
+      "courses": "Courses",
+      "booking": "Booking",
+      "account": "Account"
+    },
+    "soon": "soon",
+    "collapse": "Collapse menu",
+    "expand": "Expand menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "mainNav": "Main navigation",
+    "sections": "Sections",
+    "env": "Environment: {{env}}",
+    "envHint": "Platform server you are connected to",
+    "help": "Help",
+    "notifications": "Notifications",
+    "notifCount": "New finished jobs: {{count}}",
+    "notifEmpty": "No new notifications",
+    "notifAll": "All jobs",
+    "profile": "Profile & settings",
+    "support": "Support",
+    "footer": {
+      "account": "Account",
+      "community": "Community",
+      "learn": "Learn",
+      "terms": "Terms",
+      "privacy": "Privacy",
+      "copyright": "© {{year}} Quantum AI lab"
+    }
+  },
+  "ui": {
+    "noData": "No data",
+    "viewAll": "View all",
+    "details": "Details",
+    "start": "Start",
+    "loading": "Loading…",
+    "status": {
+      "online": "idle",
+      "busy": "busy",
+      "calibrating": "calibrating",
+      "offline": "offline",
+      "disabled": "disabled"
+    },
+    "kind": {
+      "qpu": "qpu",
+      "simulator": "simulator"
+    },
+    "more": "More actions",
+    "delete": "Delete",
+    "deleteNamed": "Delete “{{name}}”"
+  },
+  "dash": {
+    "jobsN": "jobs: {{count}}",
+    "recent": "Recent jobs",
+    "col": {
+      "job": "Job",
+      "platform": "Platform",
+      "status": "Status",
+      "created": "Created",
+      "duration": "Duration"
+    },
+    "plan": "Current plan",
+    "planHint": "Your role sets access and daily quotas",
+    "upgrade": "Upgrade",
+    "jobsDay": "Jobs in 24 h",
+    "gpuDay": "GPU in 24 h",
+    "leftOf": "{{used}} used, {{left}} left",
+    "news": "What's new",
+    "docs": "Documentation",
+    "doc": {
+      "qplatform": {
+        "title": "QPlatform docs",
+        "text": "Quick start, circuit composer, SpinQ devices"
+      },
+      "qiskit": {
+        "title": "Qiskit",
+        "text": "Circuits, transpilation and Aer simulators"
+      },
+      "pennylane": {
+        "title": "PennyLane",
+        "text": "Quantum machine learning and Lightning"
+      }
+    },
+    "tag": {
+      "ANNOUNCEMENT": "Announcement",
+      "MAINTENANCE": "Maintenance"
+    },
+    "type": "Type",
+    "queue": "In queue"
+  },
+  "plat": {
+    "subtitle": "Simulators and quantum processors available on the platform",
+    "filter": "Platform filter",
+    "f": {
+      "all": "All",
+      "qpu": "QPU",
+      "sim": "Simulators"
+    },
+    "qubits": "Qubits",
+    "needRole": "Requires role “{{role}}”",
+    "notFound": "Platform not found",
+    "open": "Open in composer",
+    "about": "About",
+    "access": "Access",
+    "allowed": "allowed",
+    "devices": "Pool devices: {{free}} of {{total}} free",
+    "tabs": "Platform details",
+    "tab": {
+      "commands": "Available gates",
+      "params": "Parameters",
+      "specs": "Specs",
+      "limits": "Limits",
+      "calibration": "Calibration"
+    },
+    "anyGates": "Any Qiskit gates — the platform decomposes them",
+    "methods": "Methods",
+    "noise": "Noise model",
+    "maxShots": "Max shots",
+    "queueName": "Queue",
+    "device": "Device",
+    "provider": "Provider",
+    "coupling": "Qubit connectivity",
+    "pairs": "{{count}} pairs",
+    "allToAll": "all-to-all",
+    "maxQubits": "Qubits for you",
+    "shotsPerJob": "Shots per job",
+    "midMeasure": "Mid-circuit measurement",
+    "minRole": "Minimum role",
+    "runtime": "Job runtime",
+    "yes": "yes",
+    "no": "no",
+    "desc": {
+      "qiskit-aer": "Qiskit Aer simulator: statevector, density matrix, MPS and stabilizer, noise models.",
+      "pennylane": "PennyLane Lightning — fast statevector simulator in C++ (CPU) and cuQuantum (GPU).",
+      "qazsim": "QazSim — Rust-core simulator: ideal mode and a Gemini Mini Pro emulator with device noise.",
+      "spinq": "SpinQ Gemini Mini Pro desktop NMR quantum computers (2 qubits). The first free device takes the job; your SpinQ login is required.",
+      "default": "Platform backend."
+    }
+  },
+  "tool": {
+    "subtitle": "Ready-made algorithms and blocks — open in the composer in one click",
+    "algorithms": "Algorithms",
+    "templates": "Template blocks",
+    "qubits": "{{count}} qubits",
+    "open": "Open in composer",
+    "exDefault": "Ready-made example: open, run and study the result.",
+    "minQ": "{{count}}+ qubits",
+    "group": {
+      "embedding": "Data embedding",
+      "ansatz": "Ansätze",
+      "algorithm": "Algorithm blocks"
+    },
+    "templatesHint": "Templates are inserted from the composer palette (“Templates”) as one block."
+  },
+  "keys": {
+    "subtitle": "Login and password for real quantum devices — a second sign-in besides the platform login",
+    "tab": {
+      "key": "SpinQ login",
+      "perms": "Permissions",
+      "api": "API keys"
+    },
+    "spinqTitle": "SpinQ device access",
+    "howTitle": "How it works",
+    "how1": "Enter the login and password issued for SpinQ devices.",
+    "how2": "The password is stored encrypted.",
+    "how3": "An administrator registers the login on the devices and confirms it.",
+    "how4": "After confirmation, jobs on qpu:spinq are accepted.",
+    "needKey": "Key required",
+    "spinqKey": "SpinQ login",
+    "provider": "provider key",
+    "none": "not required"
+  },
+  "usage": {
+    "subtitle": "Usage across your last {{count}} jobs",
+    "jobsLeft": "Jobs left today",
+    "gpuLeft": "GPU left today",
+    "cost": "Cost estimate",
+    "costHint": "notional compute price, cloud-style",
+    "byPlatform": "Usage by platform",
+    "daily": "Jobs per day (14 days)",
+    "legend": "Platforms",
+    "other": "other",
+    "showTable": "Table",
+    "showChart": "Chart",
+    "day": "Day",
+    "total": "total",
+    "dailyAria": "Jobs per day over 14 days, {{total}} in total"
+  },
+  "settings": {
+    "profile": "Profile",
+    "role": "Role",
+    "keysHint": "Your SpinQ device login is set in “Access keys”.",
+    "openKeys": "Open access keys",
+    "q": {
+      "max_qubits": "Qubits per circuit",
+      "max_shots_per_job": "Shots per job",
+      "max_jobs_per_day": "Jobs per day",
+      "max_concurrent_jobs": "Concurrent jobs",
+      "gpu_seconds_per_day": "GPU seconds per day",
+      "max_job_runtime_sec": "Job runtime, s"
+    },
+    "tourTitle": "Guided tour",
+    "tourHint": "Five steps through the key places of the workspace — for newcomers."
+  },
+  "guides": {
+    "onThisPage": "On this page",
+    "notFound": "Article not found."
+  },
+  "jobsx": {
+    "count": "Jobs shown: {{count}}",
+    "search": "Search by id or platform",
+    "allPlatforms": "All platforms",
+    "twins": "Show digital-twin runs",
+    "st": {
+      "all": "All statuses",
+      "active": "Active",
+      "COMPLETED": "Completed",
+      "failed": "Failed",
+      "CANCELLED": "Cancelled"
+    }
+  },
+  "cmd": {
+    "title": "Command palette",
+    "placeholder": "Search sections, platforms, jobs or actions…",
+    "placeholderShort": "Find or go to…",
+    "actions": "Actions",
+    "goto": "Go to",
+    "assistant": "Open assistant",
+    "theme": "Theme: {{mode}}",
+    "language": "Language: {{lang}}",
+    "empty": "Nothing found",
+    "navigate": "navigate",
+    "open": "open",
+    "tour": "Take the tour"
+  },
+  "crumbs": {
+    "label": "Breadcrumbs"
+  },
+  "jobx": {
+    "title": "Job",
+    "copyId": "Copy id",
+    "copied": "Copied",
+    "twin": "Digital twin",
+    "openCircuit": "Open circuit",
+    "queue": "Queue wait",
+    "result": "Result"
+  },
+  "adminx": {
+    "users": "Users",
+    "activeUsers": "Active",
+    "jobs24": "Jobs in 24 h",
+    "running": "Running now",
+    "tab": {
+      "users": "Users & quotas",
+      "spinq": "SpinQ logins",
+      "analytics": "Analytics"
+    },
+    "search": "Search by e-mail or name",
+    "roleFilter": "Role filter",
+    "allRoles": "All roles",
+    "blocked": "blocked",
+    "day": "day",
+    "edit": "Edit",
+    "jobs24short": "Jobs 24 h",
+    "limits": "Limits",
+    "roleResets": "Changing the role resets quotas to role defaults",
+    "shown": "{{from}}–{{to}} of {{total}}",
+    "prev": "Previous page",
+    "next": "Next page"
+  },
+  "toast": {
+    "done": "Job completed",
+    "failed": "Job failed",
+    "cancelled": "Job cancelled",
+    "open": "Open result"
+  },
+  "tour": {
+    "step": "Step {{n}} of {{total}}",
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done",
+    "new": {
+      "title": "Live experiment",
+      "text": "Move the slider, watch the answers change, then open the same circuit in the composer."
+    },
+    "platforms": {
+      "title": "Platforms",
+      "text": "CPU and GPU simulators and real SpinQ NMR devices. The status shows whether a platform is free."
+    },
+    "nav": {
+      "title": "Menu",
+      "text": "Jobs, platforms, ready algorithms, device keys and usage are all in the side menu."
+    },
+    "search": {
+      "title": "Quick search",
+      "text": "Ctrl+K opens the palette: find a section, platform, job or article and jump in one keystroke."
+    },
+    "help": {
+      "title": "Assistant",
+      "text": "Unsure about a term or result? Ask the assistant — it explains qubits, gates and your circuit."
+    }
+  },
+  "composerx": {
+    "touchHint": "Tap a gate in the palette to pick it, tap a cell to place it; long-press to drag.",
+    "paletteSheet": "Gate palette",
+    "addGate": "Gates",
+    "changeGate": "Another gate"
+  },
+  "booking": {
+    "subtitle": "Book SpinQ devices: during the slot the device runs only your jobs",
+    "prev": "Previous day",
+    "next": "Next day",
+    "today": "Today",
+    "noDevices": "No SpinQ devices configured",
+    "pool": "Whole SpinQ pool",
+    "legendMine": "my booking",
+    "legendOther": "booked by others",
+    "new": "New booking",
+    "device": "Device",
+    "start": "Start",
+    "duration": "Duration",
+    "minutes": "{{count}} min",
+    "title": "Booking title",
+    "titlePh": "Lab 3: entanglement",
+    "book": "Book a device",
+    "dayList": "Bookings for the day",
+    "free": "The whole day is free",
+    "cancelNamed": "Cancel booking “{{name}}”",
+    "rules": "15 minutes to 4 hours, no overlaps. Daily calibration still runs during a booking.",
+    "banner": "Your booking “{{title}}” is on: {{device}} is reserved for you until {{until}}",
+    "cancel": "Cancel booking",
+    "guestHint": "Researchers can book devices. An administrator grants this role."
+  },
+  "nb": {
+    "subtitle": "Python right in the browser: circuits on the platform, data, plots",
+    "new": "New notebook",
+    "untitled": "Untitled",
+    "empty": "No notebooks yet — create one, it comes with an example",
+    "cellsN": "cells: {{count}}",
+    "note": "Python runs in the browser (Pyodide, WebAssembly): about 10 MB downloads on first run. numpy, pandas, matplotlib, scikit-learn load on import. Module qp: await qp.run(qasm, backend, shots), qp.plot_counts(counts).",
+    "name": "Notebook name",
+    "loadingPy": "Loading Python…",
+    "pyError": "Python failed to load — no CDN access",
+    "pyIdle": "Python loads on first cell run",
+    "unsaved": "unsaved changes",
+    "saved": "saved",
+    "save": "Save",
+    "runAll": "Run all",
+    "run": "Run cell",
+    "up": "Move up",
+    "down": "Move down",
+    "deleteCell": "Delete cell",
+    "code": "Python code",
+    "markdown": "Markdown text",
+    "editMd": "Double-click to edit text",
+    "emptyMd": "empty text",
+    "figure": "Figure {{n}}",
+    "addCode": "Code",
+    "addMd": "Text",
+    "keys": "Shift+Enter — run cell, Ctrl+S — save, Tab — indent"
+  },
+  "apikeys": {
+    "title": "Keys for SDK and scripts",
+    "name": "Key name",
+    "namePh": "e.g. lab laptop",
+    "create": "Create key",
+    "once": "Copy the key now — it will not be shown again.",
+    "copy": "Copy",
+    "empty": "No keys",
+    "created": "created {{when}}",
+    "used": "used {{when}}",
+    "never": "never used",
+    "revoke": "Revoke key “{{name}}”",
+    "sdk": "Python SDK",
+    "sdkHint": "Send Qiskit circuits to the platform from your code — to simulators and SpinQ devices.",
+    "docs": "SDK documentation",
+    "revokeBtn": "Revoke"
+  },
+  "cal": {
+    "notCalibrated": "This platform is not calibrated: it is an ideal simulator",
+    "warning": "Last check: fidelity {{f}} is below the {{th}} threshold. The device may need calibration.",
+    "last": "Last check",
+    "none": "none yet",
+    "mean7": "7-day mean",
+    "tvdHint": "distance to ideal",
+    "runs": "Checks",
+    "days": "{{count}} d",
+    "period": "Period",
+    "runNow": "Check now",
+    "fidelity": "Fidelity",
+    "chart": "Fidelity to ideal per check",
+    "check": "check",
+    "needMore": "The chart appears after two checks.",
+    "when": "When",
+    "status": "Status",
+    "job": "Job",
+    "st": {
+      "QUEUED": "pending",
+      "COMPLETED": "done",
+      "FAILED": "failed"
+    },
+    "about": "Once a day the platform runs a Bell circuit (H, CNOT) on every device and compares it with the ideal 50% |00⟩ + 50% |11⟩: fidelity is the Hellinger fidelity, TVD is half the sum of absolute differences."
+  },
+  "an": {
+    "jobs": "Jobs",
+    "failed": "Failed",
+    "active": "Active users",
+    "ofUsers": "of {{count}}",
+    "perDay": "Jobs per day",
+    "heatmap": "Load by hour of week",
+    "heatmapHint": "Almaty time. The brighter the cell, the more jobs were submitted in that hour.",
+    "daily": "Jobs per day",
+    "day": "day",
+    "noData": "Not enough data",
+    "byBackend": "By platform and device",
+    "byRole": "By role",
+    "usersN": "users: {{count}}",
+    "top": "Most active"
+  },
+  "tags": {
+    "label": "Job tags",
+    "add": "+ tag",
+    "remove": "Remove tag “{{tag}}”",
+    "filter": "Tag",
+    "all": "All tags",
+    "from": "from",
+    "to": "to"
+  },
+  "disks": {
+    "view": "Preview view",
+    "sphere": "Q-sphere",
+    "disks": "Phase disks",
+    "label": "Phase disks per qubit",
+    "tip": "q{{q}}: P(1) = {{p}}%, phase {{phase}}, purity {{purity}} (below 1 — entangled with others)",
+    "aria": "Qubit {{q}}: probability of one {{p}}%, phase {{phase}}°"
+  },
+  "build": {
+    "button": "Build from text",
+    "menu": "Build from description…",
+    "title": "Build a circuit from a description",
+    "placeholder": "e.g. Grover for 11 on 2 qubits",
+    "go": "Build",
+    "busy": "Building…",
+    "hint": "Known algorithms use templates; anything else is written by the connected model (OpenQASM is validated before insertion).",
+    "ex": {
+      "bell": "Bell state",
+      "ghz": "GHZ on 4 qubits",
+      "grover": "Grover for 11",
+      "qft": "QFT on 3 qubits",
+      "teleport": "Teleportation",
+      "bv": "Bernstein–Vazirani 1011"
+    },
+    "names": {
+      "bell": "Bell state",
+      "ghz": "GHZ state",
+      "superposition": "Uniform superposition",
+      "qft": "Quantum Fourier transform",
+      "grover": "Grover's algorithm",
+      "teleport": "Quantum teleportation",
+      "bernstein_vazirani": "Bernstein–Vazirani",
+      "deutsch_jozsa": "Deutsch–Jozsa"
+    }
+  },
+  "share": {
+    "menu": "Share link…",
+    "title": "Share circuit",
+    "saveFirst": "Save the circuit first — the link points to the saved version.",
+    "explain": "Anyone with the link sees the circuit, its code and the last run result — without signing in. Your email is not shown.",
+    "create": "Create link",
+    "link": "Link",
+    "copy": "Copy",
+    "copied": "Copied",
+    "linkHint": "The link shows the latest saved version.",
+    "revoke": "Disable link",
+    "signIn": "Sign in",
+    "missing": "The link is invalid or was disabled",
+    "kicker": "Circuit on QPlatform",
+    "meta": "qubits: {{q}}, depth: {{d}}",
+    "result": "Last run result",
+    "noResult": "Not run yet",
+    "openCopy": "Open a copy in the composer",
+    "copyHint": "The copy opens for you; the author's original stays unchanged."
+  },
+  "account": {
+    "subtitle": "Profile, access keys and resource usage",
+    "tab": {
+      "profile": "Profile",
+      "keys": "Keys",
+      "usage": "Usage"
+    }
+  },
+  "live": {
+    "title": "Run a quantum experiment right here",
+    "choose": "Choose an experiment",
+    "open": "Open in composer",
+    "again": "Measure again",
+    "turning": "The line shows the exact probability. Release the slider to measure again.",
+    "honest": "One dot is one measurement, the line is the exact probability. Simulated in your browser.",
+    "replace": "The composer holds an unsaved circuit. Replace it with this experiment?",
+    "status": "Where to run",
+    "pair": {
+      "name": "Entanglement",
+      "about": "One gate links two qubits. Each answers at random on its own, yet together they always give the same answer.",
+      "knob": "Rotation of the first qubit",
+      "says": "Both zeros came up {{zero}} times, both ones {{one}} times. The answers never differed.",
+      "edge": "At the end of the scale the randomness is gone: always {{sure}}. Move the slider back to the middle."
+    },
+    "waves": {
+      "name": "Interference",
+      "about": "The qubit takes two paths at once. A phase shift on one path decides where they reinforce each other and where they cancel.",
+      "knob": "Phase shift between the paths",
+      "says": "Zero came up {{zero}} times, one {{one}} times. Shift the phase and the answers flow from one column to the other.",
+      "edge": "One path fully cancelled the other: {{sure}} came up all {{shots}} times."
+    },
+    "coin": {
+      "name": "Superposition",
+      "about": "Rotating the qubit sets how often it answers one. Before the measurement there is no answer, only a probability.",
+      "knob": "Qubit rotation",
+      "says": "Zero came up {{zero}} times, one {{one}} times. Measure again: the numbers shift a little, the line stays put.",
+      "edge": "Here the qubit behaves like an ordinary bit: always {{sure}}."
+    },
+    "search": {
+      "name": "Search",
+      "about": "Pick one of four cells. An ordinary program needs up to three checks, Grover's algorithm needs just one.",
+      "knob": "Pick a cell",
+      "says": "Found {{cell}}: all {{shots}} of {{shots}} measurements pointed to it."
+    },
+    "queue": "in queue: {{count}}"
   }
 }

@@ -27,8 +27,19 @@ def claim(body: AgentClaim, db: Session = Depends(get_db)):
     claimed = agent_claim(db, body.device_id)
     if claimed is None:
         return Response(status_code=204)
-    job, qasm2 = claimed
-    return {"job_id": job.id, "shots": job.shots, "n_qubits": job.n_qubits, "qasm2": qasm2}
+    job, qasm2, cred = claimed
+    # Прибор пускает по логину и паролю того, кто отправил задачу (вторая авторизация).
+    return {"job_id": job.id, "shots": job.shots, "n_qubits": job.n_qubits, "qasm2": qasm2,
+            "spinq_user": cred[0] if cred else None, "spinq_password": cred[1] if cred else None}
+
+
+@router.get("/jobs/{job_id}/status")
+def job_status(job_id: str, db: Session = Depends(get_db)):
+    """Агент спрашивает во время исполнения: не отменил ли пользователь задачу."""
+    job = db.get(Job, job_id)
+    if job is None:
+        raise http_error(status.HTTP_404_NOT_FOUND, "NOT_FOUND", "Задача не найдена")
+    return {"status": job.status.value}
 
 
 @router.post("/jobs/{job_id}/result")

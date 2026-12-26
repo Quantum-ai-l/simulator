@@ -7,7 +7,7 @@ const lastAnswer = (page: import("@playwright/test").Page) => page.getByTestId("
 
 test("помощник отвечает на термины и объясняет панели по кнопке «?»", async ({ page }) => {
   await login(page);
-  await page.getByRole("button", { name: "Помощник" }).click();
+  await page.getByRole("button", { name: "Помощь" }).click();
   await page.getByRole("button", { name: "Что такое кубит?" }).click();
   await expect(lastAnswer(page)).toContainText("Кубит — квантовый аналог бита");
   await expect(page.getByText("справочник", { exact: true })).toBeVisible();
@@ -28,13 +28,13 @@ test("помощник разбирает схему и результат по�
   await page.getByRole("button", { name: "Запустить" }).click();
   await expect(page.getByText("готово").first()).toBeVisible({ timeout: 30_000 });
 
-  await page.getByRole("button", { name: "Помощник" }).click();
+  await page.getByRole("button", { name: "Помощь" }).click();
   await page.getByRole("button", { name: "Объясни мою схему" }).click();
   await expect(lastAnswer(page)).toContainText("В схеме 3 кубита, операций: 2.");
   await expect(lastAnswer(page)).toContainText("состояние Белла");
 
   await page.getByRole("button", { name: "Почему такой результат?" }).click();
-  await expect(lastAnswer(page)).toContainText("Последняя задача: бэкенд aer_sv_cpu, статус «готово»");
+  await expect(lastAnswer(page)).toContainText("Последняя задача: бэкенд qazsim, статус «готово»");
   await expect(lastAnswer(page)).toContainText("Чаще всего выпадало");
   await page.screenshot({ path: "e2e/.results/assistant-circuit.png" });
 });
@@ -42,7 +42,7 @@ test("помощник разбирает схему и результат по�
 test("помощник отвечает на казахском", async ({ page }) => {
   await login(page);
   await setLanguage(page, "Қазақша");
-  await page.getByRole("button", { name: "Көмекші" }).click();
+  await page.getByRole("button", { name: "Көмек", exact: true }).click();
   await page.getByRole("button", { name: "Кубит деген не?" }).click();
   await expect(lastAnswer(page)).toContainText("Кубит — биттің кванттық баламасы");
 });

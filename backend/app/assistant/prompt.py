@@ -13,8 +13,6 @@ from ..models import Job
 from ..quantum import plural_qubits
 from .knowledge import GATE_HINTS, as_reference
 
-LANGS = ("ru", "en", "kk")
-
 _L = {
     "ru": {
         "circuit": "В схеме {qubits}, операций: {ops}.",

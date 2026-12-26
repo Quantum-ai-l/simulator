@@ -27,13 +27,13 @@ export function ResultPanel({
   const { t } = useTranslation();
   const [info, setInfo] = useState(false);
   return (
-    <section className="flex min-w-0 flex-col rounded-lg border border-line bg-panel" data-testid={`panel-${view}`}>
+    <section className="flex min-w-0 flex-col rounded-[var(--radius-control)] border border-line bg-panel" data-testid={`panel-${view}`}>
       <header className="flex items-center gap-1 border-b border-line px-3 py-1.5">
         <select
           value={view}
           onChange={(e) => onView(e.target.value as PanelView)}
           aria-label={t("results.panelView")}
-          className="min-w-0 cursor-pointer truncate rounded border-0 bg-transparent py-1 pr-6 text-sm font-medium hover:bg-sunken"
+          className="min-w-0 cursor-pointer truncate rounded-[var(--radius-control)] border-0 bg-transparent py-1 pr-6 text-sm font-medium hover:bg-sunken"
         >
           {views.map((v) => (
             <option key={v} value={v}>
@@ -49,7 +49,7 @@ export function ResultPanel({
             aria-expanded={info}
             aria-label={t("results.panelInfo")}
             title={t("results.panelInfo")}
-            className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold hover:bg-sunken ${info ? "bg-accent-soft text-accent" : "text-muted"}`}
+            className={`flex h-7 w-7 items-center justify-center rounded-[var(--radius-control)] text-xs font-semibold hover:bg-sunken ${info ? "bg-accent-soft text-accent-ink" : "text-muted"}`}
           >
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
               <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.3" />
@@ -68,7 +68,7 @@ export function ResultPanel({
 
 export function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} aria-label={label} title={label} className="flex h-7 w-7 items-center justify-center rounded-full text-muted hover:bg-sunken hover:text-ink">
+    <button type="button" onClick={onClick} aria-label={label} title={label} className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-control)] text-muted hover:bg-sunken hover:text-ink">
       {children}
     </button>
   );
@@ -94,7 +94,7 @@ export function useChartTip() {
   const node = tip && (
     <div
       role="tooltip"
-      className="pointer-events-none absolute z-20 min-w-[150px] rounded-md bg-ink px-3 py-2 text-xs text-panel shadow-lg"
+      className="pointer-events-none absolute z-20 min-w-[150px] rounded-[var(--radius-control)] bg-ink px-3 py-2 text-xs text-panel shadow-[var(--shadow-pop)]"
       style={{ left: tip.x + 14, top: Math.max(0, tip.y - 20), transform: tip.x > (box.current?.clientWidth ?? 0) - 190 ? "translateX(calc(-100% - 28px))" : undefined }}
     >
       {tip.body}

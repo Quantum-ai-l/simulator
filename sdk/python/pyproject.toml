@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qplatform"
+version = "0.1.0"
+description = "Python SDK for QPlatform: run Qiskit/OpenQASM circuits on simulators and SpinQ devices, train models on your data"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+qiskit = ["qiskit>=1.0"]
+data = ["pandas>=2.0"]

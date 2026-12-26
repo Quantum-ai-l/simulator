@@ -13,6 +13,7 @@ from collections.abc import AsyncIterator
 from datetime import timedelta
 
 from fastapi import APIRouter, Depends, status
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -113,3 +114,60 @@ def chat(body: ChatIn, user: User = Depends(current_user), db: Session = Depends
             s.commit()
 
     return StreamingResponse(events(), media_type="application/x-ndjson", headers={"Cache-Control": "no-store"})
+
+
+def _check_build_quota(user_id: int) -> None:
+    """Синхронная работа с БД (вызывается через threadpool, чтобы не блокировать event loop)."""
+    with SessionLocal() as db:
+        user = db.get(User, user_id)
+        quota = ensure_quota(db, user)
+        used = db.scalar(select(func.count()).select_from(AssistantLog).where(
+            AssistantLog.user_id == user_id, AssistantLog.created_at >= utcnow() - timedelta(days=1))) or 0
+        if used >= quota.assistant_messages_per_day:
+            raise http_error(status.HTTP_429_TOO_MANY_REQUESTS, "ASSISTANT_QUOTA",
+                             f"Исчерпан лимит сообщений помощнику на сутки ({quota.assistant_messages_per_day}).",
+                             max=quota.assistant_messages_per_day)
+
+
+def _log_build(user_id: int, source: str, prompt_chars: int, answer_chars: int) -> None:
+    with SessionLocal() as db:
+        db.add(AssistantLog(user_id=user_id, provider=source, fallback=False,
+                            question_chars=prompt_chars, answer_chars=answer_chars))
+        db.commit()
+
+
+@router.post("/build")
+async def build_circuit(body: dict, user: User = Depends(current_user)):
+    """Схема по описанию: шаблон известного алгоритма или OpenQASM от модели (проверяется импортом в IR)."""
+    from ..assistant.builder import extract_qasm, from_template, llm_turn
+    from ..errors import Problem
+    from ..ir.importer import qasm_to_ir
+
+    prompt = str(body.get("prompt") or "").strip()[:1000]
+    lang = body.get("lang") if body.get("lang") in ("ru", "en", "kk") else "ru"
+    if not prompt:
+        raise http_error(status.HTTP_422_UNPROCESSABLE_ENTITY, "ASSISTANT_EMPTY", "Опишите схему.")
+    user_id = user.id
+    await run_in_threadpool(_check_build_quota, user_id)
+    source, name, qasm = "template", None, None
+    tpl = from_template(prompt)
+    if tpl:
+        qasm, name = tpl
+    else:
+        provider = get_provider()
+        if provider.name != "offline":
+            try:
+                text = "".join([c async for c in provider.stream(llm_turn(prompt, lang))])
+                qasm, source = extract_qasm(text), provider.name
+            except (ProviderUnavailable, ProviderRefused):
+                qasm = None
+    await run_in_threadpool(_log_build, user_id, source, len(prompt), len(qasm or ""))
+    if not qasm:
+        raise http_error(status.HTTP_422_UNPROCESSABLE_ENTITY, "ASSISTANT_NO_CIRCUIT",
+                         "Не получилось собрать схему. Попробуйте: «Белл», «GHZ на 4 кубита», «Гровер 11», «QFT на 3 кубита».")
+    try:
+        ir = qasm_to_ir(qasm)
+    except Problem as exc:
+        raise http_error(status.HTTP_422_UNPROCESSABLE_ENTITY, "ASSISTANT_BAD_QASM", f"Модель вернула некорректную схему: {exc.message}",
+                         detail=exc.message) from exc
+    return {"ir": ir.model_dump(mode="json"), "qasm": qasm, "source": source, "name": name}

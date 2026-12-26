@@ -62,9 +62,9 @@ def test_import_errors(src, code):
     assert exc.value.code == code
 
 
-def test_import_endpoint(student):
-    r = student.post("/api/circuits/import", json={"qasm": BELL2})
+def test_import_endpoint(member):
+    r = member.post("/api/circuits/import", json={"qasm": BELL2})
     assert r.status_code == 200, r.text
     assert len(r.json()["ir"]["ops"]) == 4
-    bad = student.post("/api/circuits/import", json={"qasm": "hello"})
+    bad = member.post("/api/circuits/import", json={"qasm": "hello"})
     assert bad.status_code == 422 and bad.json()["detail"]["code"] == "IMPORT_NO_HEADER"

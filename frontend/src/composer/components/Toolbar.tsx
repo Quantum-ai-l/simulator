@@ -4,12 +4,13 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../api/client";
 import { Menu, type MenuSection } from "../../Menu";
-import { useCircuits, useMe } from "../../api/hooks";
+import { useCircuits } from "../../api/hooks";
 import { toProblem } from "../errors";
 import { EXAMPLES } from "../examples";
 import { exportPng, exportSvg } from "../exportImage";
 import { COMPOSER_MAX_QUBITS, type CircuitIR, emptyCircuit, nQubits } from "../ir";
 import { useComposer } from "../store";
+import { BuildPanel, SharePanel } from "./ShareBuild";
 import { ImportPanel } from "./ImportPanel";
 import { RunButton } from "./RunPanel";
 
@@ -21,11 +22,11 @@ export function Toolbar({ readOnly, onJob }: { readOnly: boolean; onJob: (id: st
   const navigate = useNavigate();
   const s = useComposer();
   const { data: circuits } = useCircuits();
-  const { data: me } = useMe();
   const [repeat, setRepeat] = useState(1);
   const [saving, setSaving] = useState(false);
   const [pending, setPending] = useState<Pending>(null);
   const [showImport, setShowImport] = useState(false);
+  const [panel, setPanel] = useState<"build" | "share" | null>(null);
   const n = nQubits(s.ir);
 
   // Не теряем несохранённую работу молча: при изменениях — подтверждение в строке, без модальных окон.
@@ -80,6 +81,8 @@ export function Toolbar({ readOnly, onJob }: { readOnly: boolean; onJob: (id: st
             }),
         },
         { label: t("composer.import.menu"), onSelect: () => setShowImport(true) },
+        { label: t("build.menu"), onSelect: () => setPanel("build") },
+        { label: t("share.menu"), onSelect: () => setPanel("share") },
       ],
     },
     {
@@ -105,7 +108,7 @@ export function Toolbar({ readOnly, onJob }: { readOnly: boolean; onJob: (id: st
     {
       title: t("composer.myCircuits"),
       empty: t("composer.noCircuits"),
-      items: (circuits ?? []).map((c) => ({ label: `${c.name} · ${c.n_qubits} q · v${c.version}`, onSelect: () => open(c.id) })),
+      items: (circuits ?? []).map((c) => ({ label: `${c.name}, ${c.n_qubits} q, v${c.version}`, onSelect: () => open(c.id) })),
     },
   ];
 
@@ -128,10 +131,10 @@ export function Toolbar({ readOnly, onJob }: { readOnly: boolean; onJob: (id: st
 
   return (
     <div className="space-y-2">
-      <div className="panel flex flex-wrap items-center gap-2 px-3 py-2">
+      <div className="panel flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">
           <input
-            className="h-8 w-52 min-w-0 rounded border border-transparent bg-transparent px-2 text-base font-semibold text-ink outline-none hover:border-line focus:border-accent"
+            className="h-8 w-52 min-w-0 rounded-[var(--radius-control)] border border-transparent bg-transparent px-2 text-base font-semibold text-ink outline-none hover:border-line focus:border-accent"
             placeholder={t("composer.untitled")}
             aria-label={t("composer.nameLabel")}
             value={s.name}
@@ -143,19 +146,19 @@ export function Toolbar({ readOnly, onJob }: { readOnly: boolean; onJob: (id: st
           </span>
         </div>
         {/* Три группы, как в toolbars.md › Item groupings: документ слева, правка в центре, главное действие справа. */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {!readOnly && (
-            <button className="btn font-medium" disabled={saving || me?.user.role === "guest"} onClick={save}>
+            <button className="btn font-medium" disabled={saving} onClick={save}>
               {saving ? t("composer.saving") : t("composer.save")}
             </button>
           )}
           {!readOnly && <Menu label={t("composer.fileMenu")} sections={fileMenu} />}
           <Menu label={t("composer.openMenu")} sections={openMenu} />
+          {!readOnly && <button type="button" className="btn whitespace-nowrap" onClick={() => setPanel(panel === "build" ? null : "build")} aria-pressed={panel === "build"}>{t("build.button")}</button>}
         </div>
         {!readOnly && (
           <>
-            {sep}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-1 items-center justify-center gap-2">
               <div className="btn-group">
                 <button disabled={!s.past.length} onClick={s.undo} title={`${t("composer.undo")} (Ctrl+Z)`} aria-label={t("composer.undo")}>
                   {icon("M5.5 3.5 2.5 6.5l3 3M2.5 6.5h7a4 4 0 0 1 0 8h-2")}
@@ -167,7 +170,8 @@ export function Toolbar({ readOnly, onJob }: { readOnly: boolean; onJob: (id: st
                   {t("composer.compact")}
                 </button>
               </div>
-              <span className="ml-2 text-sm text-muted">{t("composer.qubits")}</span>
+              {sep}
+              <span className="text-sm text-muted">{t("composer.qubits")}</span>
               <div className="btn-group">
                 <button disabled={n <= 1} onClick={() => s.setQubits(n - 1)} aria-label="−">
                   −
@@ -185,8 +189,8 @@ export function Toolbar({ readOnly, onJob }: { readOnly: boolean; onJob: (id: st
         </div>
       </div>
       {s.columns && (
-        <div className="flex flex-wrap items-center gap-2 rounded-md border border-accent/40 bg-accent-soft px-3 py-1.5 text-sm">
-          <span className="text-accent">
+        <div className="flex flex-wrap items-center gap-2 rounded-[var(--radius-control)] border border-accent/40 bg-accent-soft px-3 py-1.5 text-sm">
+          <span className="text-accent-ink">
             {t("composer.columnsSelected", {
               from: Math.min(s.columns.from, s.columns.to),
               to: Math.max(s.columns.from, s.columns.to),
@@ -212,7 +216,7 @@ export function Toolbar({ readOnly, onJob }: { readOnly: boolean; onJob: (id: st
         </div>
       )}
       {pending && (
-        <div className="flex items-center gap-2 rounded-md bg-warn/10 px-3 py-1.5 text-sm text-warn">
+        <div className="flex items-center gap-2 rounded-[var(--radius-control)] bg-warn/10 px-3 py-1.5 text-sm text-warn">
           {t("composer.unsavedWarning")}
           <button
             className="btn"
@@ -228,6 +232,10 @@ export function Toolbar({ readOnly, onJob }: { readOnly: boolean; onJob: (id: st
           </button>
         </div>
       )}
+      {panel === "build" && (
+        <BuildPanel onClose={() => setPanel(null)} onBuilt={(ir, name) => guard(t("build.title"), () => { s.load(ir, { id: null, name }); setPanel(null); navigate("/composer"); })} />
+      )}
+      {panel === "share" && <SharePanel circuitId={s.circuitId} onClose={() => setPanel(null)} />}
       {showImport && (
         <ImportPanel
           onClose={() => setShowImport(false)}

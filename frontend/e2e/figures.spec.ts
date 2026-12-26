@@ -1,4 +1,4 @@
-// Снимки интерфейса для документации и статьи. В обычный прогон не входят:
+// Снимки интерфейса. В обычный прогон не входят:
 //   $env:QP_FIGURES="1"; npx playwright test figures
 // Картинки — в e2e/.results/figures/.
 import { expect, type Page, test } from "@playwright/test";
@@ -58,16 +58,16 @@ test("кабинет: активность за сутки", async ({ page }) =>
     await page.getByRole("button", { name: "Запустить" }).click();
     await expect(page.getByTestId("exec-cursor")).toHaveCount(0, { timeout: 30_000 });
   }
-  await page.getByRole("link", { name: "Кабинет" }).click();
+  await page.getByRole("link", { name: "Главная" }).click();
   await expect(page.getByTestId("activity-chart")).toBeVisible();
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${OUT}/dashboard.png`, fullPage: true });
 });
 
 for (const [name, link, scene] of [
-  ["кабинет", "Кабинет", "interference"],
+  ["кабинет", "Главная", "interference"],
   ["задачи", "Задачи", "pipeline"],
-  ["бэкенды", "Бэкенды", "chip"],
+  ["бэкенды", "Приборы и симуляторы", "chip"],
 ] as const) {
   test(`живой фон по бокам: ${name}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -85,7 +85,7 @@ test("живой фон: кабинет в тёмной теме", async ({ page
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1920, height: 1000 });
   await login(page);
-  await page.getByRole("link", { name: "Бэкенды" }).click();
+  await page.getByRole("link", { name: "Приборы и симуляторы" }).click();
   await page.waitForTimeout(2500);
   await page.screenshot({ path: `${OUT}/ambient-chip-dark.png` });
 });

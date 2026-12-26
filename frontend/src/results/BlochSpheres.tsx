@@ -84,10 +84,10 @@ function Sphere({ v, label }: { v: Bloch; label: string }) {
       </svg>
       <figcaption className="text-center text-xs">
         <span className="font-mono">{label}</span>
-        <span className="block font-mono text-[10px] text-muted">
+        <span className="block font-mono text-xs text-muted">
           ({v.x.toFixed(2)}, {v.y.toFixed(2)}, {v.z.toFixed(2)})
         </span>
-        {mixed && <span className="block text-[10px] text-warn">{t("results.blochMixed", { r: v.r.toFixed(2) })}</span>}
+        {mixed && <span className="block text-xs text-warn">{t("results.blochMixed", { r: v.r.toFixed(2) })}</span>}
       </figcaption>
     </figure>
   );

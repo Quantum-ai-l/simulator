@@ -6,7 +6,7 @@ import { insertTemplate } from "./templates";
 
 type Step = [gate: string, targets: number[], controls?: number[], params?: string[]];
 
-function circuit(qubits: number, steps: Step[], measureAll = true): CircuitIR {
+export function circuit(qubits: number, steps: Step[], measureAll = true): CircuitIR {
   const ir = emptyCircuit(qubits);
   steps.forEach(([gate, targets, controls = [], params = []], i) =>
     ir.ops.push({ id: newOpId(), gate, targets, controls, params: params.map((expr) => ({ expr })), clbits: [], column: i }),

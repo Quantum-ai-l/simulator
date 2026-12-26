@@ -1,5 +1,6 @@
 """Пароли — Argon2id, сессии — JWT: access 15 мин + refresh 7 дней с ротацией (ТЗ §8.2)."""
 
+import hashlib
 import uuid
 from datetime import datetime, timedelta, timezone
 
@@ -40,3 +41,8 @@ def decode_token(token: str, kind: str) -> dict | None:
     except jwt.PyJWTError:
         return None
     return payload if payload.get("type") == kind else None
+
+
+def key_hash(raw: str) -> str:
+    """SHA-256 API-ключа: в базе хранится только он."""
+    return hashlib.sha256(raw.encode()).hexdigest()

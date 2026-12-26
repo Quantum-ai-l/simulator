@@ -58,6 +58,8 @@ describe("i18n", () => {
       for (const m of readFileSync(file, "utf8").matchAll(/\bt\(\s*"([a-zA-Z0-9_.]+)"/g)) used.add(m[1]);
     }
     expect(used.size).toBeGreaterThan(50);
-    expect([...used].filter((k) => !ruKeys.has(k))).toEqual([]);
+    // ключ может указывать на массив или объект (t(..., { returnObjects: true })) — тогда в переводе есть его вложенные ключи
+    const present = (k: string) => ruKeys.has(k) || [...ruKeys].some((r) => r.startsWith(`${k}.`));
+    expect([...used].filter((k) => !present(k))).toEqual([]);
   });
 });

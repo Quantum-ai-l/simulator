@@ -163,6 +163,38 @@ function DraggableOp({ op, selected, bad, readOnly }: { op: Op; selected: boolea
 }
 
 /** Свёрнутый шаблон: один прямоугольник на свои провода и колонки. Клик — выбрать, двойной клик — развернуть. */
+/** Подбирает, как надпись поместится в блок: обычно → вертикально → мельче → с «…». */
+function fitLabel(label: string, w: number, h: number): { text: string; size: number; vertical: boolean } {
+  const width = (s: string, size: number) => s.length * size * 0.62; // примерная ширина жирного шрифта
+  for (const size of [12, 10]) {
+    if (width(label, size) <= w) return { text: label, size, vertical: false };
+    if (width(label, size) <= h) return { text: label, size, vertical: true };
+  }
+  const vertical = h > w;
+  const room = Math.max(3, Math.floor((vertical ? h : w) / (10 * 0.62)) - 1);
+  return { text: label.slice(0, room) + "…", size: 10, vertical };
+}
+
+function BlockLabel({ label, x0, x1, y0, y1 }: { label: string; x0: number; x1: number; y0: number; y1: number }) {
+  const { text, size, vertical } = fitLabel(label, x1 - x0 - 10, y1 - y0 - 22); // место под значок ⊞
+  const x = (x0 + x1) / 2;
+  const y = (y0 + y1) / 2 + (vertical ? 0 : 4);
+  return (
+    <text
+      x={x}
+      y={y}
+      textAnchor="middle"
+      dominantBaseline={vertical ? "middle" : undefined}
+      transform={vertical ? `rotate(-90 ${x} ${y})` : undefined}
+      fontSize={size}
+      fontWeight={600}
+      fill="var(--gate-ink)"
+    >
+      {text}
+    </text>
+  );
+}
+
 function DraggableBlock({ block, bounds, selected, bad, readOnly }: { block: TemplateBlock; bounds: { lo: number; hi: number; c0: number; c1: number }; selected: boolean; bad: boolean; readOnly: boolean }) {
   const { t } = useTranslation();
   const selectBlock = useComposer((s) => s.selectBlock);
@@ -191,9 +223,8 @@ function DraggableBlock({ block, bounds, selected, bad, readOnly }: { block: Tem
       }}
     >
       <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx={7} fill="var(--gate-multi)" stroke={bad ? "var(--color-bad)" : selected ? "var(--color-accent)" : "rgba(0,0,0,0.15)"} strokeWidth={bad || selected ? 2 : 1} />
-      <text x={(x0 + x1) / 2} y={(y0 + y1) / 2 + 4} textAnchor="middle" fontSize={12} fontWeight={600} fill="var(--gate-ink)">
-        {block.label}
-      </text>
+      <title>{block.label}</title>
+      <BlockLabel label={block.label} x0={x0} x1={x1} y0={y0} y1={y1} />
       <text x={x1 - 6} y={y0 + 12} textAnchor="end" fontSize={10} fill="var(--color-muted)">
         ⊞
       </text>

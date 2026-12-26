@@ -10,7 +10,7 @@ export interface ParamDef {
   bounds?: [number, number] | null;
 }
 
-export interface ParamValue {
+interface ParamValue {
   expr: string;
 }
 
@@ -33,7 +33,7 @@ export interface TemplateBlock {
   collapsed: boolean;
 }
 
-export interface Register {
+interface Register {
   name: string;
   size: number;
 }

@@ -14,6 +14,7 @@
 Пользователи e5-userNN@load.kz с паролем e5-load-pass заводятся заранее через CLI (см. README экспериментов).
 Результаты: experiments/results/e5_load.csv (каждый запрос), e5_load.md, e5_env.json.
 """
+# Результаты в отчёте получены на конфигурации до 05.12.2026 (Qiskit Aer CPU, PennyLane Lightning CPU); скрипт обновлён под текущие бэкенды
 
 import argparse
 import asyncio
@@ -80,7 +81,7 @@ async def student(rec: Recorder, base: str, i: int, until: float, qubits: int) -
         login_s = time.perf_counter() - t0
         await asyncio.sleep(random.uniform(0, 3))  # студенты начинают не в одну и ту же миллисекунду
         while time.perf_counter() < until:
-            body = {"ir": circuit(qubits), "backend_id": "aer_sv_cpu", "shots": 1024}
+            body = {"ir": circuit(qubits), "backend_id": "qazsim", "shots": 1024}
             t_job = time.perf_counter()
             r = await rec.call(client, "POST", "/api/jobs", "submit", json=body)
             if r is not None and r.status_code == 201:
