@@ -7,6 +7,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
+    // Доступ через обратный прокси qlab-proxy (nginx) по домену.
+    allowedHosts: ["qrun.digitalem.kz"],
     // В разработке API живёт на :8000; same-origin через прокси — чтобы работали httpOnly-cookie.
     // Прокси подменяет Host на адрес API, поэтому исходный хост передаём в X-Forwarded-Host:
     // по нему бэкенд сверяет заголовок Origin (защита от CSRF, backend/app/middleware.py).
