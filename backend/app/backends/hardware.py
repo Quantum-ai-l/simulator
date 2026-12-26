@@ -9,7 +9,9 @@ from .base import BackendError, BaseBackend, CircuitInfo, ProviderJobHandle, Run
 
 # Без ccx: Qiskit не допускает 3-кубитные гейты в базисе вместе с coupling_map — Тоффоли раскладывается на CX.
 SPINQ_QUBITS = 2
-SPINQ_BASIS = ["h", "x", "y", "z", "rx", "ry", "rz", "s", "sdg", "t", "tdg", "p", "u", "cx", "cy", "cz", "swap"]
+# Без cy: прибор SpinQ Gemini Mini Pro (ПО GEMINI-H 3.02.42) отвечает «Gate "YCON" Unsupported» (E2, 26.12.2026).
+# Транспилятор на уровне 3 без seed выбирает cy не каждый раз, поэтому ошибка проявлялась случайно.
+SPINQ_BASIS = ["h", "x", "y", "z", "rx", "ry", "rz", "s", "sdg", "t", "tdg", "p", "u", "cx", "cz", "swap"]
 
 
 class SpinQBackend(BaseBackend):
