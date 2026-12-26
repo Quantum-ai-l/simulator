@@ -139,6 +139,44 @@ class Platform:
 
 # ---------- исполнители ----------
 
+def measure_map(qasm2: str) -> tuple[int, dict[int, int]]:
+    """Какой физический кубит записан в какой классический бит: (ширина регистра, {бит: кубит}).
+
+    Транспилятор может переставить кубиты (layout) и записать перестановку только в строки
+    measure: «measure q[0] -> c[1]». Прибор же отдаёт вероятности по физическим кубитам,
+    поэтому без этой карты X на q1 выглядел бы как X на q0 (найдено в E2, 26.12.2026).
+    """
+    import re
+
+    cregs = re.findall(r"\bcreg\s+\w+\s*\[\s*(\d+)\s*\]\s*;", qasm2)
+    if len(cregs) != 1:
+        raise ValueError("прибор SpinQ поддерживает схемы только с одним классическим регистром")
+    width = int(cregs[0])
+    mapping: dict[int, int] = {}
+    for qi, ci in re.findall(r"\bmeasure\s+\w+\s*(?:\[\s*(\d+)\s*\])?\s*->\s*\w+\s*(?:\[\s*(\d+)\s*\])?\s*;", qasm2):
+        if qi == "" and ci == "":  # measure q -> c;
+            mapping.update({i: i for i in range(width)})
+        elif qi != "" and ci != "":
+            mapping[int(ci)] = int(qi)
+        else:
+            raise ValueError("не удалось разобрать строку measure в схеме")
+    return width, mapping
+
+
+def to_clbits(counts: dict, measures: tuple[int, dict[int, int]]) -> dict:
+    """Ключи по физическим кубитам (как в Qiskit: q0 справа) → ключи по классическим битам.
+    Бит, в который ничего не измеряли, остаётся 0, как в Qiskit."""
+    width, mapping = measures
+    out: dict[str, int] = {}
+    for key, value in counts.items():
+        def qubit(q: int) -> str:
+            return key[len(key) - 1 - q] if q < len(key) else "0"
+
+        new = "".join(qubit(mapping[j]) if j in mapping else "0" for j in reversed(range(width)))
+        out[new] = out.get(new, 0) + value
+    return out
+
+
 def run_on_spinq(qasm2: str, shots: int, user: str | None = None, password: str | None = None) -> tuple[dict, dict]:
     """Исполнение на приборе через SpinQit — так же, как в рабочем quantum-lab (app/device.py).
 
@@ -149,6 +187,7 @@ def run_on_spinq(qasm2: str, shots: int, user: str | None = None, password: str 
 
     from spinqit import NMRConfig, get_compiler, get_nmr  # spinqit 0.3.x, Python 3.10
 
+    measures = measure_map(qasm2)  # до удаления measure: в них записана перестановка кубитов
     qasm2 = re.sub(r"\b(measure|creg|barrier)\b[^;]*;", "", qasm2)
     with tempfile.NamedTemporaryFile("w", suffix=".qasm", delete=False, encoding="utf-8") as f:
         f.write(qasm2)
@@ -181,7 +220,8 @@ def run_on_spinq(qasm2: str, shots: int, user: str | None = None, password: str 
     for key, value in raw.items():
         key = str(key).replace(" ", "")
         counts[key[::-1] if msb0 else key] = counts.get(key[::-1] if msb0 else key, 0) + int(value)
-    return counts, {"raw_keys_sample": list(raw)[:4], "device": "spinq-nmr"}
+    return to_clbits(counts, measures), {"raw_keys_sample": list(raw)[:4], "device": "spinq-nmr",
+                                         "measure_map": {str(c): q for c, q in sorted(measures[1].items())}}
 
 
 def run_simulated(qasm2: str, shots: int, user: str | None = None, password: str | None = None) -> tuple[dict, dict]:
