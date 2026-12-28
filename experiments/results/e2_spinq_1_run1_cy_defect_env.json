@@ -1,0 +1,14 @@
+{
+  "date_utc": "2026-12-26T12:51:36+00:00",
+  "python": "3.12.16",
+  "os": "Linux 7.0.0-48-generic",
+  "cpu": "AMD Ryzen 7 7700 8-Core Processor",
+  "cpu_threads": 16,
+  "ram_gb": 29.9,
+  "qiskit": "2.5.2",
+  "backend": "spinq_1",
+  "shots": 4096,
+  "seed": 2026,
+  "quick": false,
+  "url": "http://127.0.0.1:8000"
+}
